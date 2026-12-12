@@ -1,45 +1,26 @@
-# Guia do usuário
+# User guide
 
-## Primeiro uso
+## First use
 
-1. Abra o aplicativo. Confirme `DESARMADO` no topo.
-2. Em **Global Caché**, informe nome, IP/hostname e porta 4998.
-3. Use **Testar conexão e capacidades**. Esse teste é somente leitura.
-4. Adicione o equipamento à configuração.
-5. Um equipamento já cadastrado aparece com estado Online/Offline, firmware e
-   relés detectados. Use **Editar** para trocar nome, IP, porta ou habilitação;
-   teste novamente antes de salvar.
-6. Em **Configurações**, escolha a interface IPv4 Art-Net e salve.
-7. Em **Saídas e regras**, escolha dispositivo e um relé validado, configure segurança e adicione regras.
-8. Use **Editar** em uma saída existente para mudar o relé ou qualquer trigger
-   sem criar uma cópia. O ID da saída e os IDs das regras são preservados.
-9. Marque a saída como comissionada somente após revisão.
-10. Observe valores em **Art-Net** ou **MIDI** antes de armar.
+1. Open the application and confirm **DISARMED**.
+2. In **Global Caché**, enter the device name, IPv4 address or hostname, and port 4998.
+3. Select **Test connection and capabilities** and review the discovered relays before saving.
+4. In **Settings**, select the Art-Net network interface.
+5. In **Outputs and rules**, select a validated relay, configure its safety policies, and add rules.
+6. Mark the relay commissioned after reviewing it. Observe input values before arming.
 
-## Regras
+Use **Edit** to revise a device or output without changing its ID. Test the device again after a host or port change.
 
-- Art-Net usa Port-Address bruto, canal 1–512, thresholds On/Off, debounce e Auto Lock ou HTP.
-- MIDI CC usa porta, canal 1–16, CC 0–119 e thresholds.
-- MIDI Note usa porta, canal 1–16 e nota 0–127.
-- Várias regras da mesma saída são combinadas por OR.
-- `Aguardar primeiro evento` é o padrão seguro.
+## Rules and modes
 
-## Modos
+- Art-Net rules use the raw Port-Address, a channel from 1 to 512, thresholds, debounce, and source policy.
+- MIDI CC uses an input port, channel 1–16, and CC 0–119. MIDI Note rules use note 0–127.
+- An output combines its rules using OR and defaults to waiting for its first event.
+- **Disarmed** monitors inputs, **Commissioning** allows confirmed manual tests, and **Armed** automates validated and commissioned outputs.
+- Switch through Disarmed between Commissioning and Armed.
 
-- **Desarmado:** monitora e calcula, nunca envia comando físico.
-- **Comissionamento:** permite **Testar On/Off** após confirmação explícita;
-  automação permanece suspensa.
-- **Armado:** permite automação somente de saídas comissionadas e validadas.
-- A transição entre Comissionamento e Armado sempre passa por Desarmado.
+## Backup and support
 
-## Diagnóstico e backup
+In Settings, import and export configuration JSON while Disarmed. Diagnostics can create a support ZIP. Both exports exclude the separate safety state.
 
-- **Configurações** exporta/importa JSON. Importação só é aplicada em Desarmado.
-- **Diagnóstico** mostra saúde e gera um ZIP. O SafetyState nunca é exportado.
-- Logs ficam na pasta de dados exibida na tela.
-
-## Limites da versão de desenvolvimento
-
-- Descoberta AMXB está implementada no núcleo, mas o fluxo visual de descoberta ainda não foi liberado.
-- Valide a identificação e os relés de cada controlador antes de comissionar.
-- Não use relés diretamente em circuitos de rede elétrica; use somente carga segura/baixa tensão durante ensaios.
+Use a qualified installer and low-voltage test loads. Keep mains voltage away from the dry relay contacts.

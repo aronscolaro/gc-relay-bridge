@@ -112,14 +112,14 @@ pub fn bootstrap_snapshot() -> SystemSnapshot {
         mode: GlobalMode::Disarmed,
         mode_epoch: 0,
         config_generation: 0,
-        runtime_label: "Motor iniciado — monitoramento seguro".to_owned(),
-        network_interface_label: "Interface ainda não selecionada".to_owned(),
+        runtime_label: "Engine running · safe monitoring".to_owned(),
+        network_interface_label: "No interface selected".to_owned(),
         connectivity: ConnectivitySnapshot {
             artnet: ConnectionState::Waiting,
-            artnet_label: "Aguardando interface".to_owned(),
+            artnet_label: "Waiting interface".to_owned(),
             artnet_rate_hz: 0.0,
             midi: ConnectionState::Waiting,
-            midi_label: "Nenhuma entrada aberta".to_owned(),
+            midi_label: "No input connected".to_owned(),
             global_cache_online: 0,
             global_cache_total: 0,
         },
@@ -127,10 +127,10 @@ pub fn bootstrap_snapshot() -> SystemSnapshot {
         outputs: Vec::new(),
         activity: vec![ActivityEntry {
             id: "bootstrap".to_owned(),
-            time: "agora".to_owned(),
+            time: "now".to_owned(),
             level: ActivityLevel::Info,
-            source: "Sistema".to_owned(),
-            message: "GC Relay Bridge iniciado em modo Desarmado".to_owned(),
+            source: "System".to_owned(),
+            message: "GC Relay Bridge started in Disarmed mode".to_owned(),
         }],
     }
 }

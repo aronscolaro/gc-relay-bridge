@@ -16,9 +16,9 @@ interface DashboardPageProps {
 }
 
 const connectionLabels: Record<ConnectionState, string> = {
-  connected: "Conectado",
+  connected: "Connected",
   disconnected: "Desconectado",
-  waiting: "Aguardando",
+  waiting: "Waiting",
   error: "Erro",
 };
 
@@ -85,23 +85,23 @@ function OutputRow({
               Auto
             </button>
             <button type="button" onClick={() => onOverride(output.id, "FORCE_ON")}>
-              Forçar On
+              Force On
             </button>
             <button type="button" onClick={() => onOverride(output.id, "FORCE_OFF")}>
-              Forçar Off
+              Force Off
             </button>
           </span>
         ) : null}
         {mode === "COMMISSIONING" ? (
           <span className="output-actions">
             <button type="button" onClick={() => onCommissioningTest(output.id, output.name, true)}>
-              Testar On
+              Test On
             </button>
             <button
               type="button"
               onClick={() => onCommissioningTest(output.id, output.name, false)}
             >
-              Testar Off
+              Test Off
             </button>
           </span>
         ) : null}
@@ -111,7 +111,7 @@ function OutputRow({
             type="button"
             onClick={() => onAcknowledgeRecovery(output.id)}
           >
-            Reconhecer recuperação
+            Acknowledge recovery
           </button>
         ) : null}
       </td>
@@ -151,7 +151,7 @@ export function DashboardPage({
       <div className="page-heading">
         <div>
           <h1>Dashboard</h1>
-          <p>Estado consolidado do motor, das entradas e das saídas configuradas.</p>
+          <p>Live status of the engine, inputs, and configured outputs.</p>
         </div>
         <span className="safe-mode-note">
           modeEpoch {snapshot.modeEpoch} · configGeneration {snapshot.configGeneration}
@@ -159,7 +159,7 @@ export function DashboardPage({
       </div>
 
       <section className="section-block" aria-labelledby="connectivity-title">
-        <h2 id="connectivity-title">Conectividade</h2>
+        <h2 id="connectivity-title">Connectivity</h2>
         <div className="connectivity-strip">
           <article className="connectivity-item">
             <RadioTower aria-hidden="true" />
@@ -196,23 +196,23 @@ export function DashboardPage({
                 <StatusDot state={connectivity.globalCacheOnline > 0 ? "connected" : "waiting"} />
                 {connectivity.globalCacheOnline} de {connectivity.globalCacheTotal} online
               </span>
-              <small>Capacidades ainda não validadas no hardware</small>
+              <small>Relay capabilities have yet to be validated on the device</small>
             </div>
           </article>
         </div>
       </section>
 
       <section className="section-block" aria-labelledby="outputs-title">
-        <h2 id="outputs-title">Saídas de relé</h2>
+        <h2 id="outputs-title">Relay outputs</h2>
         <div className="table-frame">
           <table>
             <thead>
               <tr>
-                <th>Nome e origem</th>
-                <th>Desejado</th>
-                <th>Confirmado</th>
-                <th>Estado da regra</th>
-                <th>Última alteração</th>
+                <th>Name and source</th>
+                <th>Desired</th>
+                <th>Confirmed</th>
+                <th>Rule state</th>
+                <th>Last change</th>
               </tr>
             </thead>
             <tbody>
@@ -230,7 +230,7 @@ export function DashboardPage({
               ) : (
                 <tr>
                   <td colSpan={5} className="empty-table">
-                    Nenhuma saída configurada. O motor permanece Desarmado.
+                    No outputs configured. The engine remains Disarmed.
                   </td>
                 </tr>
               )}
@@ -240,15 +240,15 @@ export function DashboardPage({
       </section>
 
       <section className="section-block section-block--activity" aria-labelledby="activity-title">
-        <h2 id="activity-title">Atividade recente e alertas</h2>
+        <h2 id="activity-title">Recent activity and alerts</h2>
         <div className="table-frame">
           <table>
             <thead>
               <tr>
-                <th>Hora</th>
-                <th>Nível</th>
-                <th>Origem</th>
-                <th>Mensagem</th>
+                <th>Time</th>
+                <th>Level</th>
+                <th>Source</th>
+                <th>Message</th>
               </tr>
             </thead>
             <tbody>

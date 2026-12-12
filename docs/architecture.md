@@ -1,36 +1,22 @@
-# Arquitetura implementada
+# Architecture
 
-## Autoridade e fluxo
-
-O núcleo Rust é a única autoridade de controle. A interface React edita configuração e lê snapshots; ela não abre sockets.
+The Rust engine owns physical outputs. The React interface edits configuration and reads snapshots through Tauri IPC.
 
 ```text
 Art-Net UDP ─┐
-             ├─> AutomationCore -> OutputCoordinator -> sessão TCP serial -> Global Caché
+             ├─> AutomationCore -> OutputCoordinator -> serialized TCP -> Global Caché
 MIDI/midir ──┘          │                    │
-                       │                    └─ confirmação getstate/setstate
-                       └─ snapshot limitado -> IPC Tauri -> React
+                       │                    └─ getstate/setstate confirmation
+                       └─ bounded snapshots -> Tauri IPC -> React
 ```
 
-## Componentes
+- `integrations/artnet` parses ArtDmx, tracks sequences, applies source policies, and runs the UDP service.
+- `integrations/midi` handles incoming CC and Note messages and MIDI Learn.
+- `integrations/global_cache` handles typed protocol framing, AMXB discovery, and serialized TCP sessions.
+- `engine/automation_core` applies rules, startup behavior, freshness, and ternary OR.
+- `engine/output_coordinator` controls modes, eligibility, dwell, deduplication, override, and recovery.
+- `engine/automation_runtime` manages asynchronous sessions, revalidation, and metrics.
+- `config/repository` stores versioned JSON with atomic writes and backups.
+- `safety` maintains the fail-closed manual-rearm latch.
 
-- `integrations/artnet`: parser ArtDmx, sequência, Auto Lock/HTP, monitor, ArtPollReply e serviço UDP.
-- `integrations/midi`: parser CC/Note, portas, hot-plug, monitor e Learn com supressão do evento capturado.
-- `integrations/global_cache`: protocolo tipado, descoberta AMXB, cliente e uma sessão serial por endpoint.
-- `engine/automation_core`: regras de nível/nota, startup, freshness, OR ternário e ligação com saídas.
-- `engine/output_coordinator`: modos, elegibilidade, dwell, deduplicação, override e recuperação.
-- `engine/automation_runtime`: ator assíncrono, sessões, revalidação de comandos e métricas.
-- `config/repository`: JSON versionado, gravação atômica, backup, importação e exportação.
-- `safety`: latch separado e fail-closed para `REQUIRE_MANUAL_REARM`.
-
-## Invariantes de segurança
-
-- O processo sempre inicia `DISARMED`.
-- `WAIT_FOR_FIRST_EVENT` não é interpretado como perda de sinal.
-- Um comando só é enviado em `ARMED`, para saída habilitada, comissionada, conectada e validada nas capacidades.
-- Mudança de modo/configuração invalida comandos ainda não escritos.
-- `setstate` é construído internamente e exige confirmação exata. O cliente
-  aceita `state` conforme a API e o eco `setstate` observado no IP2CC, sempre
-  conferindo conector e estado.
-- O evento capturado pelo MIDI Learn não é encaminhado ao motor.
-- Fechar a janela com operação em bandeja não encerra o motor; Sair é recusado enquanto Armado.
+The process starts Disarmed. Automatic commands require an armed engine and an eligible, commissioned relay with validated capabilities. Mode or configuration changes invalidate pending commands. Writes require exact connector and state confirmation. MIDI Learn stops the captured event from reaching the rule engine.

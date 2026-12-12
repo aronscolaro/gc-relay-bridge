@@ -35,9 +35,9 @@ pub struct MidiLearnDispatch {
 
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum MidiLearnError {
-    #[error("inicie o MIDI Learn antes de tentar novamente")]
+    #[error("start MIDI Learn before trying again")]
     NotArmed,
-    #[error("nenhum candidato MIDI aguarda confirmação")]
+    #[error("no MIDI candidate is awaiting confirmation")]
     NoCandidate,
 }
 

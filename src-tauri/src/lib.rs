@@ -73,12 +73,12 @@ pub fn run() {
             app.manage(runtime);
 
             let show = MenuItem::with_id(app, "show", "Mostrar", true, None::<&str>)?;
-            let quit = MenuItem::with_id(app, "quit", "Sair", true, None::<&str>)?;
+            let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show, &quit])?;
             TrayIconBuilder::with_id("main-tray")
                 .icon(
                     app.default_window_icon()
-                        .ok_or("ícone padrão indisponível")?
+                        .ok_or("default icon is unavailable")?
                         .clone(),
                 )
                 .tooltip("GC Relay Bridge")

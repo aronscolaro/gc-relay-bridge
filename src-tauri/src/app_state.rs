@@ -70,14 +70,14 @@ pub struct ConfigImportPreview {
 pub enum AppRuntimeError {
     #[error("{0}")]
     Repository(#[from] ConfigRepositoryError),
-    #[error("alterações de atuação só podem ser aplicadas em modo DISARMED")]
+    #[error("relay configuration can only change in DISARMED mode")]
     ConfigurationRequiresDisarmed,
-    #[error("a mudança de modo exige confirmação explícita")]
+    #[error("changing mode requires explicit confirmation")]
     ModeConfirmationRequired,
-    #[error("saia de COMMISSIONING para DISARMED antes de escolher outro modo")]
+    #[error("switch from COMMISSIONING to DISARMED before selecting another mode")]
     CommissioningMustDisarm,
     #[error(
-        "a saída {0} possui recuperação pendente; reconheça ou remova a saída antes de alterar a política"
+        "output {0} is awaiting recovery acknowledgement. Acknowledge recovery or remove the output before changing the policy"
     )]
     PendingRecoveryPolicyChange(String),
 }
@@ -163,7 +163,7 @@ impl AppRuntime {
         target: bool,
     ) -> Result<SystemSnapshot, String> {
         if self.mode() != GlobalMode::Commissioning {
-            return Err("entre em COMISSIONAMENTO antes de testar um relé".to_owned());
+            return Err("enter COMMISSIONING before testing a relay".to_owned());
         }
         self.automation
             .commissioning_set_state(output_id, target)
@@ -180,7 +180,7 @@ impl AppRuntime {
             .network
             .selected_ipv4_interface_id
             .clone()
-            .unwrap_or_else(|| "Interface ainda não selecionada".to_owned());
+            .unwrap_or_else(|| "No interface selected".to_owned());
         let outputs = data
             .config
             .outputs
@@ -206,22 +206,22 @@ impl AppRuntime {
                     confirmed: live.and_then(|snapshot| snapshot.observed),
                     rule_state,
                     rule_state_label: match rule_state {
-                        RuleState::Asserted => "Ativa".to_owned(),
-                        RuleState::Deasserted => "Inativa".to_owned(),
-                        RuleState::Unknown if output.rules.is_empty() => "Sem regra".to_owned(),
-                        RuleState::Unknown => "Aguardando evento ou sinal".to_owned(),
+                        RuleState::Asserted => "Active".to_owned(),
+                        RuleState::Deasserted => "Inactive".to_owned(),
+                        RuleState::Unknown if output.rules.is_empty() => "No rule".to_owned(),
+                        RuleState::Unknown => "Waiting for event or signal".to_owned(),
                     },
-                    last_transition_label: "Estado em tempo real".to_owned(),
+                    last_transition_label: "Live status".to_owned(),
                     recovery_pending: safety.recovery_pending_output_ids.contains(&output.id),
                 }
             })
             .collect();
         let recovery_message = match (data.config_source, data.safety_source) {
             (RecoverySource::Primary, RecoverySource::Primary) => {
-                "Configuração carregada e motor iniciado em modo Desarmado".to_owned()
+                "Configuration loaded and engine started in Disarmed mode".to_owned()
             }
             _ => format!(
-                "Recuperação aplicada: configuração={}, segurança={}",
+                "Recovery applied: configuration={}, safety={}",
                 recovery_source_label(data.config_source),
                 recovery_source_label(data.safety_source)
             ),
@@ -265,14 +265,14 @@ impl AppRuntime {
             mode: data.mode,
             mode_epoch: data.mode_epoch,
             config_generation: data.config_generation,
-            runtime_label: "Motor iniciado — monitoramento seguro".to_owned(),
+            runtime_label: "Engine running · safe monitoring".to_owned(),
             network_interface_label,
             connectivity: ConnectivitySnapshot {
                 artnet: ConnectionState::Waiting,
-                artnet_label: "Abra Art-Net para selecionar a interface".to_owned(),
+                artnet_label: "Open Art-Net to select an interface".to_owned(),
                 artnet_rate_hz: 0.0,
                 midi: ConnectionState::Waiting,
-                midi_label: "Nenhuma entrada aberta".to_owned(),
+                midi_label: "No input connected".to_owned(),
                 global_cache_online: automation
                     .device_statuses
                     .values()
@@ -285,7 +285,7 @@ impl AppRuntime {
             activity: if automation.activity.is_empty() {
                 vec![ActivityEntry {
                     id: "startup".to_owned(),
-                    time: "agora".to_owned(),
+                    time: "now".to_owned(),
                     level: if data.config_source == RecoverySource::Primary
                         && data.safety_source == RecoverySource::Primary
                     {
@@ -293,7 +293,7 @@ impl AppRuntime {
                     } else {
                         ActivityLevel::Warning
                     },
-                    source: "Sistema".to_owned(),
+                    source: "System".to_owned(),
                     message: recovery_message,
                 }]
             } else {
@@ -489,11 +489,7 @@ fn device_status_summary(
     enabled: bool,
 ) -> (ConnectionState, String, Option<String>) {
     if !enabled {
-        return (
-            ConnectionState::Disconnected,
-            "Desabilitado".to_owned(),
-            None,
-        );
+        return (ConnectionState::Disconnected, "Disabled".to_owned(), None);
     }
     match status {
         Some(GlobalCacheSessionStatus::Ready {
@@ -501,11 +497,11 @@ fn device_status_summary(
             relay_count,
         }) => (
             ConnectionState::Connected,
-            format!("Online · firmware {version} · {relay_count} relés"),
+            format!("Online · firmware {version} · {relay_count} relays"),
             Some(version.clone()),
         ),
         Some(GlobalCacheSessionStatus::Connecting) => {
-            (ConnectionState::Waiting, "Conectando…".to_owned(), None)
+            (ConnectionState::Waiting, "Connecting…".to_owned(), None)
         }
         Some(GlobalCacheSessionStatus::BackingOff {
             retry_in_ms,

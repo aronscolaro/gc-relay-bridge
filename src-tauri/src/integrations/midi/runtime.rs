@@ -93,14 +93,14 @@ impl Default for MidiService {
 
 pub fn list_midi_input_ports() -> Result<Vec<MidiPortDescriptor>, String> {
     let input = MidiInput::new("NOVA XD GC Relay Bridge")
-        .map_err(|error| format!("não foi possível iniciar o subsistema MIDI: {error}"))?;
+        .map_err(|error| format!("could not start the MIDI subsystem: {error}"))?;
     let mut ports = input
         .ports()
         .into_iter()
         .map(|port| {
             let name = input
                 .port_name(&port)
-                .unwrap_or_else(|_| "Porta MIDI sem nome".to_owned());
+                .unwrap_or_else(|_| "Unnamed MIDI port".to_owned());
             MidiPortDescriptor {
                 id: port.id(),
                 name,
@@ -134,14 +134,14 @@ impl MidiService {
 
     pub fn connect(&self, port_id: &str) -> Result<(), String> {
         let mut input = MidiInput::new("NOVA XD GC Relay Bridge")
-            .map_err(|error| format!("não foi possível iniciar o subsistema MIDI: {error}"))?;
+            .map_err(|error| format!("could not start the MIDI subsystem: {error}"))?;
         input.ignore(Ignore::All);
         let port = input
             .find_port_by_id(port_id)
-            .ok_or_else(|| "a porta MIDI selecionada não está disponível".to_owned())?;
+            .ok_or_else(|| "the selected MIDI port is unavailable".to_owned())?;
         let port_name = input
             .port_name(&port)
-            .map_err(|error| format!("não foi possível identificar a porta MIDI: {error}"))?;
+            .map_err(|error| format!("could not identify the MIDI port: {error}"))?;
         let identity = MidiPortIdentity {
             id: port.id(),
             name: port_name,
@@ -168,7 +168,7 @@ impl MidiService {
                 },
                 (),
             )
-            .map_err(|error| format!("não foi possível abrir a porta MIDI: {error}"))?;
+            .map_err(|error| format!("could not open the MIDI port: {error}"))?;
 
         {
             let mut state = self.state.lock().expect("MIDI state mutex poisoned");
@@ -197,7 +197,7 @@ impl MidiService {
     pub fn arm_learn(&self) -> Result<(), String> {
         let mut state = self.state.lock().expect("MIDI state mutex poisoned");
         if state.connection_status != "connected" || state.selected_port.is_none() {
-            return Err("selecione e conecte uma porta MIDI antes do Learn".to_owned());
+            return Err("select and connect a MIDI port before using Learn".to_owned());
         }
         state.learn.arm(self.now_ms());
         Ok(())
@@ -280,7 +280,7 @@ impl MidiService {
             }
             state.connection_status = "missing".to_owned();
             state.learn.cancel();
-            state.last_error = Some("a porta MIDI foi desconectada".to_owned());
+            state.last_error = Some("the MIDI port was disconnected".to_owned());
         }
     }
 

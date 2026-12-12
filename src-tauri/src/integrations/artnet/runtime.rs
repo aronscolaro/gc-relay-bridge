@@ -31,7 +31,7 @@ pub struct ArtNetNetworkInterface {
 
 pub fn list_ipv4_interfaces() -> Result<Vec<ArtNetNetworkInterface>, String> {
     let mut interfaces = if_addrs::get_if_addrs()
-        .map_err(|error| format!("não foi possível enumerar as interfaces: {error}"))?
+        .map_err(|error| format!("could not list network interfaces: {error}"))?
         .into_iter()
         .filter_map(|interface| {
             let IfAddr::V4(address) = interface.addr else {
@@ -97,16 +97,16 @@ impl ArtNetService {
         port_address: u16,
     ) -> Result<(), String> {
         if port_address > 0x7fff {
-            return Err("Port-Address deve estar entre 0 e 32767".to_owned());
+            return Err("Port-Address must be between 0 and 32767".to_owned());
         }
         let interface_ipv4 =
-            Ipv4Addr::from_str(interface_ipv4).map_err(|_| "interface IPv4 inválida".to_owned())?;
+            Ipv4Addr::from_str(interface_ipv4).map_err(|_| "invalid IPv4 interface".to_owned())?;
 
         let known_interface = list_ipv4_interfaces()?
             .into_iter()
             .any(|interface| interface.ipv4 == interface_ipv4.to_string());
         if !known_interface {
-            return Err("o endereço IPv4 não pertence a uma interface local".to_owned());
+            return Err("the IPv4 address is not assigned to a local interface".to_owned());
         }
 
         let already_running = {
@@ -125,7 +125,7 @@ impl ArtNetService {
             .await
             .map_err(|error| {
                 format!(
-                    "não foi possível abrir {}:{} para Art-Net: {error}",
+                    "could not open {}:{} for Art-Net: {error}",
                     interface_ipv4, ARTNET_PORT
                 )
             })?;
@@ -135,6 +135,18 @@ impl ArtNetService {
             udp_port = ARTNET_PORT,
             "Art-Net monitor started"
         );
+        self.start_receiver(receiver, interface_id, interface_ipv4, port_address)
+            .await;
+        Ok(())
+    }
+
+    async fn start_receiver(
+        &self,
+        receiver: ArtNetReceiver,
+        interface_id: &str,
+        interface_ipv4: Ipv4Addr,
+        port_address: u16,
+    ) {
         {
             let mut monitor = self.monitor.write().await;
             monitor.start(interface_ipv4.to_string(), port_address, self.now_ms());
@@ -148,7 +160,6 @@ impl ArtNetService {
             run_receiver(receiver, monitor, started_at, interface_id, automation_tx).await;
         });
         *self.task.lock().expect("Art-Net task mutex poisoned") = Some(task);
-        Ok(())
     }
 
     pub async fn stop(&self) {
@@ -240,7 +251,7 @@ async fn run_receiver(
                                 monitor
                                     .write()
                                     .await
-                                    .fail(format!("falha ao responder ArtPoll: {error}"));
+                                    .fail(format!("failed to reply to ArtPoll: {error}"));
                                 return;
                             }
                         }
@@ -250,7 +261,7 @@ async fn run_receiver(
                         monitor
                             .write()
                             .await
-                            .fail(format!("ArtPollReply inválido: {error}"));
+                            .fail(format!("invalid ArtPollReply: {error}"));
                         return;
                     }
                 }
@@ -279,14 +290,11 @@ pub async fn send_local_artnet_probe(target: SocketAddrV4, packet: &[u8]) -> Res
 
 #[cfg(test)]
 mod tests {
-    use std::{
-        net::{Ipv4Addr, SocketAddr},
-        time::Duration,
-    };
+    use std::{net::Ipv4Addr, time::Duration};
 
     use crate::simulators::artnet::ArtNetGenerator;
 
-    use super::{ArtNetService, list_ipv4_interfaces};
+    use super::{ArtNetReceiver, ArtNetService, list_ipv4_interfaces};
 
     #[test]
     fn interface_listing_contains_loopback_on_supported_test_hosts() {
@@ -303,15 +311,12 @@ mod tests {
     #[tokio::test]
     async fn service_receives_loopback_artdmx_and_publishes_snapshot() {
         let service = ArtNetService::default();
-        service.start("127.0.0.1", 1).await.unwrap();
-        let mut generator = ArtNetGenerator::bind(
-            SocketAddr::new(Ipv4Addr::LOCALHOST.into(), 6_454),
-            1,
-            0,
-            true,
-        )
-        .await
-        .unwrap();
+        let receiver = ArtNetReceiver::bind(Ipv4Addr::LOCALHOST, 0).await.unwrap();
+        let endpoint = receiver.local_addr().unwrap();
+        service
+            .start_receiver(receiver, "127.0.0.1", Ipv4Addr::LOCALHOST, 1)
+            .await;
+        let mut generator = ArtNetGenerator::bind(endpoint, 1, 0, true).await.unwrap();
         generator.send_level(128, 204).await.unwrap();
         tokio::time::sleep(Duration::from_millis(30)).await;
 

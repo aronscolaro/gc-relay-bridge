@@ -93,18 +93,18 @@ export function MidiPage() {
         <div>
           <span className="eyebrow">Entrada e aprendizado</span>
           <h1>MIDI</h1>
-          <p>Capture CC ou Note sem disparar nenhum relé durante o Learn.</p>
+          <p>Capture a CC or Note message in Learn mode without triggering a relay.</p>
         </div>
         <button className="button" type="button" onClick={refreshPorts}>
           <RefreshCw aria-hidden="true" />
-          Atualizar portas
+          Refresh ports
         </button>
       </header>
 
       {error ? <div className="inline-alert inline-alert--error">{error}</div> : null}
       {snapshot?.preview ? (
         <div className="preview-ribbon">
-          Prévia do navegador · a porta e as mensagens MIDI abaixo são simuladas.
+          Browser preview · the MIDI port and messages are simulated.
         </div>
       ) : null}
 
@@ -112,18 +112,18 @@ export function MidiPage() {
         <section className="midi-connection-panel">
           <div className="panel-heading">
             <div>
-              <span className="eyebrow">1 · Porta de entrada</span>
-              <h2>Conexão MIDI</h2>
+              <span className="eyebrow">1 · Port de entrada</span>
+              <h2>MIDI connection</h2>
             </div>
             <Music2 aria-hidden="true" />
           </div>
           <label className="form-field">
-            <span>Porta</span>
+            <span>Port</span>
             <select
               value={selectedPortId}
               onChange={(event) => setSelectedPortId(event.target.value)}
             >
-              {ports.length === 0 ? <option value="">Nenhuma porta encontrada</option> : null}
+              {ports.length === 0 ? <option value="">No ports found</option> : null}
               {ports.map((port) => (
                 <option key={port.id} value={port.id}>
                   {port.name}
@@ -138,7 +138,7 @@ export function MidiPage() {
             disabled={!selectedPortId}
             onClick={connect}
           >
-            Conectar entrada
+            Connect input
           </button>
           <dl className="midi-stats">
             <div>
@@ -148,15 +148,15 @@ export function MidiPage() {
               </dd>
             </div>
             <div>
-              <dt>Porta ativa</dt>
-              <dd>{snapshot?.selectedPort?.name ?? "Nenhuma"}</dd>
+              <dt>Active port</dt>
+              <dd>{snapshot?.selectedPort?.name ?? "None"}</dd>
             </div>
             <div>
-              <dt>Mensagens elegíveis</dt>
+              <dt>Eligible messages</dt>
               <dd>{snapshot?.forwardedMessages ?? 0}</dd>
             </div>
             <div>
-              <dt>Ruído ignorado</dt>
+              <dt>Ignored messages</dt>
               <dd>{snapshot?.ignoredMessages ?? 0}</dd>
             </div>
           </dl>
@@ -165,7 +165,7 @@ export function MidiPage() {
         <section className="midi-learn-panel">
           <div className="panel-heading">
             <div>
-              <span className="eyebrow">2 · Identidade do controle</span>
+              <span className="eyebrow">2 · Control identity</span>
               <h2>MIDI Learn</h2>
             </div>
             <Radio aria-hidden="true" />
@@ -174,10 +174,10 @@ export function MidiPage() {
           {snapshot?.learn.phase === "idle" && !confirmed ? (
             <div className="midi-learn-empty">
               <Radio aria-hidden="true" />
-              <strong>Pronto para aprender</strong>
+              <strong>Ready to learn</strong>
               <span>
-                O primeiro CC 0–119 ou Note On será apresentado para confirmação. Clock, SysEx,
-                transporte e Active Sensing são ignorados.
+                Confirm the first CC 0–119 or Note On captured. Learn ignores Clock, SysEx,
+                transport, and Active Sensing.
               </span>
               <button
                 className="button button--primary"
@@ -185,7 +185,7 @@ export function MidiPage() {
                 disabled={!connected}
                 onClick={arm}
               >
-                Iniciar Learn · 15 s
+                Start Learn · 15 s
               </button>
             </div>
           ) : null}
@@ -193,31 +193,31 @@ export function MidiPage() {
           {snapshot?.learn.phase === "armed" ? (
             <div className="midi-learn-waiting" aria-live="polite">
               <span className="learn-pulse" aria-hidden="true" />
-              <strong>Aguardando controle MIDI</strong>
+              <strong>Waiting for MIDI input</strong>
               <b>{seconds} s</b>
-              <p>Mova um knob/fader ou pressione uma nota.</p>
+              <p>Move a knob or fader, or press a note.</p>
               <button
                 className="button"
                 type="button"
                 onClick={() => cancelMidiLearn().then(setSnapshot)}
               >
                 <X aria-hidden="true" />
-                Cancelar
+                Cancel
               </button>
             </div>
           ) : null}
 
           {candidate ? (
             <div className="midi-candidate">
-              <span className="eyebrow">Candidato capturado · evento não encaminhado</span>
+              <span className="eyebrow">Candidate captured · event not forwarded</span>
               <h3>{kindLabels[candidate.event.kind]}</h3>
               <dl>
                 <div>
-                  <dt>Porta</dt>
+                  <dt>Port</dt>
                   <dd>{candidate.port.name}</dd>
                 </div>
                 <div>
-                  <dt>Canal</dt>
+                  <dt>Channel</dt>
                   <dd>{candidate.event.channel}</dd>
                 </div>
                 <div>
@@ -225,7 +225,7 @@ export function MidiPage() {
                   <dd>{candidate.event.number}</dd>
                 </div>
                 <div>
-                  <dt>Valor recebido</dt>
+                  <dt>Received value</dt>
                   <dd>{candidate.event.value}</dd>
                 </div>
               </dl>
@@ -236,11 +236,11 @@ export function MidiPage() {
                   onClick={() => retryMidiLearn().then(setSnapshot)}
                 >
                   <RefreshCw aria-hidden="true" />
-                  Tentar novamente
+                  Try again
                 </button>
                 <button className="button button--primary" type="button" onClick={confirm}>
                   <Check aria-hidden="true" />
-                  Confirmar controle
+                  Confirm control
                 </button>
               </div>
             </div>
@@ -248,14 +248,14 @@ export function MidiPage() {
 
           {snapshot?.learn.phase === "timedOut" ? (
             <div className="midi-learn-empty">
-              <strong>Tempo esgotado</strong>
-              <span>Nenhuma mensagem elegível foi capturada.</span>
+              <strong>Timed out</strong>
+              <span>No eligible message was captured.</span>
               <button
                 className="button button--primary"
                 type="button"
                 onClick={() => retryMidiLearn().then(setSnapshot)}
               >
-                Tentar novamente
+                Try again
               </button>
             </div>
           ) : null}
@@ -264,14 +264,14 @@ export function MidiPage() {
             <div className="midi-confirmed">
               <Check aria-hidden="true" />
               <div>
-                <strong>Controle confirmado</strong>
+                <strong>Control confirmed</strong>
                 <span>
                   {kindLabels[confirmed.event.kind]} · canal {confirmed.event.channel} ·{" "}
                   {confirmed.event.number}
                 </span>
               </div>
               <button className="button" type="button" onClick={arm}>
-                Aprender outro
+                Learn another control
               </button>
             </div>
           ) : null}
@@ -281,12 +281,12 @@ export function MidiPage() {
           <div className="panel-heading">
             <div>
               <span className="eyebrow">Monitor</span>
-              <h2>Mensagens recentes</h2>
+              <h2>Recent messages</h2>
             </div>
           </div>
           <div className="midi-message-list">
             {(snapshot?.recentMessages ?? []).length === 0 ? (
-              <p className="empty-copy">Nenhuma mensagem elegível recebida.</p>
+              <p className="empty-copy">No eligible messages received.</p>
             ) : null}
             {(snapshot?.recentMessages ?? []).slice(0, 12).map((message, index) => (
               <div key={`${message.receivedAgoMs}-${index}`}>
@@ -294,7 +294,7 @@ export function MidiPage() {
                 <strong>Ch {message.event.channel}</strong>
                 <b>{message.event.number}</b>
                 <em>{message.event.value}</em>
-                <small>{message.capturedByLearn ? "capturada" : "monitorada"}</small>
+                <small>{message.capturedByLearn ? "captured" : "monitored"}</small>
               </div>
             ))}
           </div>

@@ -7,10 +7,7 @@ export function PendingPage({ pageId }: { pageId: PageId }) {
   return (
     <div className="page pending-page">
       <h1>{label}</h1>
-      <p>
-        Esta área já faz parte do shell, mas ainda não está conectada ao motor desta fase. Nenhum
-        comando físico pode ser enviado por esta tela.
-      </p>
+      <p>This page has yet to connect to the control engine. It cannot send hardware commands.</p>
     </div>
   );
 }

@@ -311,7 +311,7 @@ mod tests {
         let directory = temporary_directory("backup");
         let repository = ConfigRepository::new(directory.clone());
         let first = AppConfig {
-            locale: "pt-BR".to_owned(),
+            locale: "en-US".to_owned(),
             ..AppConfig::default()
         };
         repository.save_config(&first).unwrap();
@@ -322,13 +322,13 @@ mod tests {
         fs::write(directory.join("config.json"), b"{corrupted").unwrap();
 
         let loaded = repository.load_or_initialize().unwrap();
-        assert_eq!(loaded.config.locale, "pt-BR");
+        assert_eq!(loaded.config.locale, "en-US");
         assert_eq!(loaded.config_source, RecoverySource::Backup);
         let reparsed = ConfigRepository::parse_import(
             &fs::read_to_string(directory.join("config.json")).unwrap(),
         )
         .unwrap();
-        assert_eq!(reparsed.locale, "pt-BR");
+        assert_eq!(reparsed.locale, "en-US");
         let _ = fs::remove_dir_all(directory);
     }
 

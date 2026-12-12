@@ -18,7 +18,7 @@ const EMPTY_CHANNELS = Array.from({ length: 512 }, (_, index) => ({
 
 function formatAge(ageMs: number | null | undefined) {
   if (ageMs === null || ageMs === undefined) {
-    return "Sem amostra";
+    return "No sample";
   }
   if (ageMs < 1_000) {
     return `${ageMs} ms`;
@@ -70,7 +70,7 @@ export function ArtNetMonitorPage() {
           setSelectedIpv4(preferred.ipv4);
           void start(preferred.ipv4, portAddress);
         } else {
-          setError("Nenhuma interface IPv4 foi encontrada neste computador.");
+          setError("No IPv4 interface was found on this computer.");
         }
       })
       .catch((cause) => {
@@ -186,7 +186,7 @@ export function ArtNetMonitorPage() {
           <input id="universe" value={universe} readOnly />
         </div>
         <div className="live-rate">
-          <span>{snapshot?.running ? "Recebendo" : "Aguardando"}</span>
+          <span>{snapshot?.running ? "Receiving" : "Waiting"}</span>
           <strong>{Math.round(snapshot?.rateHz ?? 0)} Hz</strong>
         </div>
         <div className="toolbar-actions">
@@ -218,12 +218,12 @@ export function ArtNetMonitorPage() {
       {error ? <div className="inline-alert inline-alert--error">{error}</div> : null}
       {snapshot?.preview ? (
         <div className="inline-alert">
-          Prévia de interface: os valores abaixo são simulados e não acionam relés.
+          Browser preview uses simulated values and leaves physical relays idle.
         </div>
       ) : null}
 
       <div className="artnet-layout">
-        <section className="channel-grid-region" aria-label="Monitor dos 512 canais">
+        <section className="channel-grid-region" aria-label="512-channel monitor">
           <div className="channel-grid">
             {channels.map((channel) => {
               const value = channel.value;
@@ -243,7 +243,7 @@ export function ArtNetMonitorPage() {
                       : undefined
                   }
                   onClick={() => setSelectedChannel(channel.channel)}
-                  aria-label={`Canal ${channel.channel}, valor ${value ?? "sem amostra"}`}
+                  aria-label={`Channel ${channel.channel}, value ${value ?? "no sample"}`}
                 >
                   <span>{channel.channel}</span>
                   <strong>{value ?? "—"}</strong>
@@ -255,73 +255,73 @@ export function ArtNetMonitorPage() {
 
         <aside className="artnet-inspector">
           <section>
-            <h2>Fonte ativa</h2>
+            <h2>Active source</h2>
             <dl>
               <div>
                 <dt>IP</dt>
-                <dd className="accent-value">{snapshot?.source?.ipv4 ?? "Aguardando"}</dd>
+                <dd className="accent-value">{snapshot?.source?.ipv4 ?? "Waiting"}</dd>
               </div>
               <div>
                 <dt>Physical</dt>
                 <dd>{snapshot?.source?.physical ?? "—"}</dd>
               </div>
               <div>
-                <dt>Sequência</dt>
+                <dt>Sequence</dt>
                 <dd>{snapshot?.source?.sequence ?? "—"}</dd>
               </div>
               <div>
-                <dt>Pacotes/s</dt>
+                <dt>Packets/s</dt>
                 <dd>{Math.round(snapshot?.rateHz ?? 0)}</dd>
               </div>
               <div>
-                <dt>Gaps / inválidos</dt>
+                <dt>Gaps / invalid</dt>
                 <dd>
                   {snapshot?.metrics.sequenceGaps ?? 0} / {snapshot?.metrics.invalidDatagrams ?? 0}
                 </dd>
               </div>
               <div>
-                <dt>Datagramas / ArtDmx</dt>
+                <dt>Datagrams / ArtDmx</dt>
                 <dd>
                   {snapshot?.metrics.datagramsTotal ?? 0} / {snapshot?.metrics.acceptedDmx ?? 0}
                 </dd>
               </div>
               <div>
-                <dt>Idade</dt>
+                <dt>Age</dt>
                 <dd>{formatAge(snapshot?.source?.packetAgeMs)}</dd>
               </div>
               <div>
-                <dt>Política</dt>
+                <dt>Policy</dt>
                 <dd className="accent-value">AUTO LOCK</dd>
               </div>
             </dl>
           </section>
 
           <section>
-            <h2>Canal selecionado</h2>
+            <h2>Selected channel</h2>
             <dl>
               <div>
-                <dt>Canal</dt>
+                <dt>Channel</dt>
                 <dd>{selectedChannel}</dd>
               </div>
               <div>
-                <dt>Valor raw</dt>
-                <dd>{selectedValue ?? "Sem amostra"}</dd>
+                <dt>Raw value</dt>
+                <dd>{selectedValue ?? "No sample"}</dd>
               </div>
               <div>
-                <dt>Percentual</dt>
+                <dt>Percentage</dt>
                 <dd>
                   {selectedValue === null ? "—" : `${Math.round((selectedValue / 255) * 100)}%`}
                 </dd>
               </div>
               <div>
-                <dt>Última amostra</dt>
+                <dt>Last sample</dt>
                 <dd>{formatAge(selected.sampledAgoMs)}</dd>
               </div>
             </dl>
           </section>
 
           <section>
-            <h2>Canais em movimento</h2>
+            <h2>Changing channels</h2>
             {movingChannels.length === 0 ? (
               <p className="empty-copy">Mova um fader para identificar o canal.</p>
             ) : null}
@@ -334,25 +334,25 @@ export function ArtNetMonitorPage() {
               >
                 <span>{index + 1}</span>
                 <div>
-                  <strong>Canal {channel.channel}</strong>
+                  <strong>Channel {channel.channel}</strong>
                   <progress max="255" value={channel.value ?? 0} />
                 </div>
                 <b>{channel.value ?? "—"}</b>
               </button>
             ))}
             <button className="button button--primary button--full" type="button">
-              Criar regra do canal
+              Create rule from channel
             </button>
           </section>
         </aside>
       </div>
 
       <footer className="artnet-statusbar">
-        <span>Modo: {identifyActive ? "Identificar ativo" : "Monitor"}</span>
+        <span>Mode: {identifyActive ? "Identify active" : "Monitor"}</span>
         <span>
           Port-Address {portAddress} · Net {net} · Sub-Net {subNet} · Universe {universe}
         </span>
-        <span>{frozen ? "Visualização congelada; motor continua ativo" : "Snapshot a 10 Hz"}</span>
+        <span>{frozen ? "Display frozen · engine remains active" : "10 Hz snapshot"}</span>
       </footer>
     </div>
   );

@@ -39,7 +39,7 @@ export function SettingsPage() {
       const next = await commitConfiguration(draft);
       setSnapshot(next);
       setDraft(next.config);
-      setMessage("Configuração validada e gravada atomicamente.");
+      setMessage("Configuration validated and saved atomically.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
     }
@@ -74,29 +74,29 @@ export function SettingsPage() {
       setDraft(next.config);
       setPreview(null);
       setImportRaw("");
-      setMessage("Importação validada e aplicada em modo Desarmado.");
+      setMessage("Import validated and applied in Disarmed mode.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
     }
   }
 
   if (!snapshot || !draft) {
-    return <div className="page">Carregando configurações…</div>;
+    return <div className="page">Loading settings…</div>;
   }
 
   return (
     <div className="page settings-page">
       <header className="page-heading">
         <div>
-          <span className="eyebrow">Persistência e operação</span>
-          <h1>Configurações</h1>
-          <p>Escolha a interface do motor, preferências locais e gerencie backups JSON.</p>
+          <span className="eyebrow">Storage and runtime</span>
+          <h1>Settings</h1>
+          <p>Select a network interface, change local preferences, and manage JSON backups.</p>
         </div>
         <span className="safe-mode-note">{snapshot.dataDirectory}</span>
       </header>
 
       {!disarmed ? (
-        <div className="inline-alert">Desarme o sistema antes de aplicar qualquer alteração.</div>
+        <div className="inline-alert">Disarm the system before saving changes.</div>
       ) : null}
       {error ? <div className="inline-alert">{error}</div> : null}
       {message ? <div className="preview-ribbon">{message}</div> : null}
@@ -106,12 +106,12 @@ export function SettingsPage() {
           <div className="panel-heading">
             <div>
               <span className="eyebrow">Rede</span>
-              <h2>Interface Art-Net</h2>
+              <h2>Art-Net interface</h2>
             </div>
             <Network aria-hidden="true" />
           </div>
           <label className="form-field">
-            <span>Interface IPv4 persistida</span>
+            <span>Saved IPv4 interface</span>
             <select
               value={draft.network.selectedIpv4InterfaceId ?? ""}
               disabled={!disarmed}
@@ -125,7 +125,7 @@ export function SettingsPage() {
                 })
               }
             >
-              <option value="">Nenhuma — motor Art-Net parado</option>
+              <option value="">None · Art-Net engine stopped</option>
               {interfaces.map((networkInterface) => (
                 <option key={networkInterface.id} value={networkInterface.id}>
                   {networkInterface.name} · {networkInterface.ipv4}
@@ -149,7 +149,7 @@ export function SettingsPage() {
                 })
               }
             />
-            <span>Iniciar o GC Relay Bridge automaticamente com o usuário.</span>
+            <span>Start GC Relay Bridge when the user signs in.</span>
           </label>
           <label className="commission-check">
             <input
@@ -166,7 +166,7 @@ export function SettingsPage() {
                 })
               }
             />
-            <span>Fechar a janela para a bandeja e manter o motor em execução.</span>
+            <span>Keep the engine running in the tray when the window closes.</span>
           </label>
           <button
             className="button button--primary"
@@ -175,23 +175,23 @@ export function SettingsPage() {
             onClick={save}
           >
             <Save aria-hidden="true" />
-            Validar e salvar
+            Validate and save
           </button>
         </section>
 
         <section className="output-editor">
           <div className="panel-heading">
             <div>
-              <span className="eyebrow">Backup portátil</span>
-              <h2>Importar e exportar</h2>
+              <span className="eyebrow">Portable backup</span>
+              <h2>Import and export</h2>
             </div>
           </div>
           <button className="button" type="button" onClick={downloadExport}>
             <Download aria-hidden="true" />
-            Exportar JSON
+            Export JSON
           </button>
           <label className="form-field">
-            <span>JSON para importar</span>
+            <span>JSON to import</span>
             <textarea
               rows={10}
               value={importRaw}
@@ -200,7 +200,7 @@ export function SettingsPage() {
                 setImportRaw(event.target.value);
                 setPreview(null);
               }}
-              placeholder="Cole aqui uma configuração exportada…"
+              placeholder="Paste an exported configuration here…"
             />
           </label>
           <div className="button-row">
@@ -211,7 +211,7 @@ export function SettingsPage() {
               onClick={inspectImport}
             >
               <Upload aria-hidden="true" />
-              Validar importação
+              Validate import
             </button>
             <button
               className="button button--primary"
@@ -224,7 +224,7 @@ export function SettingsPage() {
           </div>
           {preview ? (
             <div className="read-only-test-note">
-              Dispositivos {preview.devicesBefore} → {preview.devicesAfter}; saídas{" "}
+              Devices {preview.devicesBefore} → {preview.devicesAfter}; outputs{" "}
               {preview.outputsBefore} → {preview.outputsAfter}; regras {preview.rulesBefore} →{" "}
               {preview.rulesAfter}.
             </div>

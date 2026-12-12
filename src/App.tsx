@@ -43,7 +43,7 @@ function App() {
         })
         .catch((cause: unknown) => {
           if (active) {
-            setError(cause instanceof Error ? cause.message : "Falha ao iniciar a interface");
+            setError(cause instanceof Error ? cause.message : "Failed to start the interface");
           }
         });
     void refresh();
@@ -58,9 +58,9 @@ function App() {
   if (error) {
     return (
       <main className="fatal-error">
-        <h1>Não foi possível iniciar o GC Relay Bridge</h1>
+        <h1>Unable to start GC Relay Bridge</h1>
         <p>{error}</p>
-        <p>Nenhum comando de relé foi enviado.</p>
+        <p>No relay command was sent.</p>
       </main>
     );
   }
@@ -69,7 +69,7 @@ function App() {
     return (
       <main className="loading-screen" aria-busy="true">
         <img className="loading-brand" src="/brand/novaxd-logo-white.png" alt="NOVA XD" />
-        <p>Iniciando motor seguro…</p>
+        <p>Starting the engine in Disarmed mode…</p>
       </main>
     );
   }
@@ -88,7 +88,7 @@ function App() {
       return;
     }
     if (snapshot.mode === "COMMISSIONING" && mode === "ARMED") {
-      setActionError("Selecione DESARMADO antes de entrar em ARMADO.");
+      setActionError("Select DISARMED before switching to ARMED.");
       return;
     }
     if (mode === "DISARMED") {
@@ -105,7 +105,7 @@ function App() {
     if (
       manualOverride !== "AUTO" &&
       !window.confirm(
-        `Confirma ${manualOverride === "FORCE_ON" ? "Forçar On" : "Forçar Off"} para esta saída?`,
+        `Confirm ${manualOverride === "FORCE_ON" ? "Force On" : "Force Off"} for this output?`,
       )
     ) {
       return;
@@ -188,15 +188,15 @@ function App() {
       {pendingMode ? (
         <div className="confirmation-backdrop" role="presentation">
           <section className="confirmation-dialog" role="dialog" aria-modal="true">
-            <h2>{pendingMode === "ARMED" ? "Armar automação" : "Entrar em Comissionamento"}</h2>
+            <h2>{pendingMode === "ARMED" ? "Arm automation" : "Enter Commissioning"}</h2>
             <p>
               {pendingMode === "ARMED"
-                ? "As saídas comissionadas poderão acompanhar imediatamente o estado atual das regras."
-                : "A automação ficará desativada e os relés só responderão a testes manuais confirmados."}
+                ? "Commissioned outputs may respond immediately to the current rule state."
+                : "Automation stays off. Relays respond only to confirmed manual tests."}
             </p>
             <div className="confirmation-actions">
               <button type="button" onClick={() => setPendingMode(null)}>
-                Cancelar
+                Cancel
               </button>
               <button
                 className="button button--primary"
@@ -207,7 +207,7 @@ function App() {
                   void applyMode(mode, true);
                 }}
               >
-                Confirmar
+                Confirm
               </button>
             </div>
           </section>
@@ -216,21 +216,21 @@ function App() {
       {pendingRelayTest ? (
         <div className="confirmation-backdrop" role="presentation">
           <section className="confirmation-dialog" role="dialog" aria-modal="true">
-            <h2>{pendingRelayTest.target ? "Testar relé em On" : "Testar relé em Off"}</h2>
+            <h2>{pendingRelayTest.target ? "Test relay On" : "Test relay Off"}</h2>
             <p>
-              O comando físico será enviado para <strong>{pendingRelayTest.outputName}</strong>.
-              Confirme que o contato está sem carga perigosa.
+              A relay command will be sent to <strong>{pendingRelayTest.outputName}</strong>.
+              Confirm that the relay is connected to a safe load.
             </p>
             <div className="confirmation-actions">
               <button type="button" onClick={() => setPendingRelayTest(null)}>
-                Cancelar
+                Cancel
               </button>
               <button
                 className="button button--primary"
                 type="button"
                 onClick={() => void confirmRelayTest()}
               >
-                Enviar comando
+                Send command
               </button>
             </div>
           </section>

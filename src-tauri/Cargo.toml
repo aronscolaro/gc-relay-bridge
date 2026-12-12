@@ -4,7 +4,7 @@ version = "0.1.1"
 description = "Local Art-Net and MIDI bridge for Global Cache CC relays"
 authors = ["GC Relay Bridge contributors"]
 edition = "2024"
-license = "UNLICENSED"
+license = "GPL-3.0-only"
 rust-version = "1.85"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html

@@ -55,9 +55,9 @@ export function DiagnosticsPage() {
     <div className="page diagnostics-page">
       <header className="page-heading">
         <div>
-          <span className="eyebrow">Saúde local</span>
-          <h1>Diagnóstico</h1>
-          <p>Métricas limitadas, estado de recuperação e pacote de suporte sem credenciais.</p>
+          <span className="eyebrow">Local health</span>
+          <h1>Diagnostics</h1>
+          <p>Application metrics, recovery state, and a support package without credentials.</p>
         </div>
         <button className="button" type="button" onClick={() => void refresh()}>
           <RefreshCw aria-hidden="true" />
@@ -73,23 +73,23 @@ export function DiagnosticsPage() {
             {system?.connectivity.globalCacheOnline ?? 0}/
             {system?.connectivity.globalCacheTotal ?? 0}
           </strong>
-          <small>sessões prontas</small>
+          <small>ready sessions</small>
         </article>
         <article>
           <span>Art-Net</span>
           <strong>{artnet?.rateHz.toFixed(0) ?? "0"} Hz</strong>
           <small>
-            {artnet?.metrics.acceptedDmx ?? 0} válidos · {artnet?.metrics.invalidDatagrams ?? 0}{" "}
-            inválidos
+            {artnet?.metrics.acceptedDmx ?? 0} valid · {artnet?.metrics.invalidDatagrams ?? 0}{" "}
+            invalid
           </small>
         </article>
         <article>
           <span>MIDI</span>
           <strong>{midi?.connectionStatus ?? "disconnected"}</strong>
-          <small>{midi?.forwardedMessages ?? 0} eventos encaminhados</small>
+          <small>{midi?.forwardedMessages ?? 0} forwarded events</small>
         </article>
         <article>
-          <span>Recuperação</span>
+          <span>Recovery</span>
           <strong>{configuration?.recoveryPendingOutputIds.length ?? 0}</strong>
           <small>
             config {configuration?.configRecoverySource ?? "—"} · safety{" "}
@@ -102,7 +102,7 @@ export function DiagnosticsPage() {
         <div className="panel-heading">
           <div>
             <span className="eyebrow">Atendimento</span>
-            <h2>Pacote de suporte ZIP</h2>
+            <h2>Support ZIP</h2>
           </div>
           <Archive aria-hidden="true" />
         </div>
@@ -112,12 +112,10 @@ export function DiagnosticsPage() {
             checked={includeConfig}
             onChange={(event) => setIncludeConfig(event.target.checked)}
           />
-          <span>
-            Incluir a configuração JSON. O SafetyState permanece separado e não é exportado.
-          </span>
+          <span>Include the JSON configuration. The separate safety state stays local.</span>
         </label>
         <button className="button button--primary" type="button" onClick={createPackage}>
-          Gerar pacote
+          Create support package
         </button>
         {packagePath ? <div className="read-only-test-note">{packagePath}</div> : null}
       </section>

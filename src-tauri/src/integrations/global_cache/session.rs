@@ -251,7 +251,7 @@ async fn run_session(
                             {
                                 let _ = status_tx.send(
                                     GlobalCacheSessionStatus::RevalidationRequired {
-                                        reason: "módulos ou portas mudaram após reconexão".to_owned(),
+                                        reason: "modules or ports changed after reconnect".to_owned(),
                                     },
                                 );
                                 fail_pending(
@@ -310,7 +310,7 @@ async fn run_session(
                     &mut reconnect_at,
                     &status_tx,
                     &config,
-                    "sessão TCP perdida durante comando".to_owned(),
+                    "TCP session lost during a command".to_owned(),
                 );
             }
             continue;

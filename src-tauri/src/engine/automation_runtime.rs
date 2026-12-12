@@ -183,10 +183,10 @@ impl AutomationHandle {
                 manual_override,
                 response,
             })
-            .map_err(|_| "motor de automação indisponível".to_owned())?;
+            .map_err(|_| "automation engine is unavailable".to_owned())?;
         receive
             .await
-            .map_err(|_| "motor de automação indisponível".to_owned())?
+            .map_err(|_| "automation engine is unavailable".to_owned())?
     }
 
     pub async fn acknowledge_recovery(&self, output_id: String) -> Result<(), String> {
@@ -196,10 +196,10 @@ impl AutomationHandle {
                 output_id,
                 response,
             })
-            .map_err(|_| "motor de automação indisponível".to_owned())?;
+            .map_err(|_| "automation engine is unavailable".to_owned())?;
         receive
             .await
-            .map_err(|_| "motor de automação indisponível".to_owned())?
+            .map_err(|_| "automation engine is unavailable".to_owned())?
     }
 
     pub async fn commissioning_set_state(
@@ -214,10 +214,10 @@ impl AutomationHandle {
                 target,
                 response,
             })
-            .map_err(|_| "motor de automação indisponível".to_owned())?;
+            .map_err(|_| "automation engine is unavailable".to_owned())?;
         receive
             .await
-            .map_err(|_| "motor de automação indisponível".to_owned())?
+            .map_err(|_| "automation engine is unavailable".to_owned())?
     }
 }
 
@@ -346,20 +346,20 @@ impl RuntimeActor {
                         self.config = config;
                         self.activity(
                             ActivityLevel::Info,
-                            "Sistema",
-                            "Configuração aplicada ao motor",
+                            "System",
+                            "Configuration applied to the engine",
                         );
                         self.resolve_configured_devices(tx);
                     }
-                    Err(error) => self.activity(ActivityLevel::Error, "Sistema", &error),
+                    Err(error) => self.activity(ActivityLevel::Error, "System", &error),
                 }
             }
             RuntimeMessage::SetMode(mode) => {
                 self.core.set_mode(mode);
                 self.activity(
                     ActivityLevel::Info,
-                    "Sistema",
-                    &format!("Modo alterado para {mode:?}"),
+                    "System",
+                    &format!("Mode changed to {mode:?}"),
                 );
             }
             RuntimeMessage::SetOverride {
@@ -387,7 +387,7 @@ impl RuntimeActor {
             } => {
                 let result = if self.core.aggregate(&output_id) == crate::domain::RuleState::Unknown
                 {
-                    Err("a recuperação só pode ser reconhecida com uma regra conhecida".to_owned())
+                    Err("recovery can only be acknowledged when the rule state is known".to_owned())
                 } else {
                     let persist = {
                         let mut safety =
@@ -412,30 +412,30 @@ impl RuntimeActor {
                 response,
             } => {
                 if mode_from_code(self.mode.load(Ordering::SeqCst)) != GlobalMode::Commissioning {
-                    let _ = response.send(Err(
-                        "o teste manual só é permitido em modo COMISSIONAMENTO".to_owned(),
-                    ));
+                    let _ =
+                        response.send(Err("manual testing requires COMMISSIONING mode".to_owned()));
                     return;
                 }
                 let Some(output) = self.core.output(&output_id).cloned() else {
-                    let _ = response.send(Err("saída configurada não encontrada".to_owned()));
+                    let _ = response.send(Err("configured output not found".to_owned()));
                     return;
                 };
                 if !output.enabled {
-                    let _ = response.send(Err("a saída está desabilitada".to_owned()));
+                    let _ = response.send(Err("output is disabled".to_owned()));
                     return;
                 }
                 let Some(session) = self.sessions.get(&output.device_id) else {
-                    let _ = response.send(Err("Global Caché sem sessão ativa".to_owned()));
+                    let _ = response.send(Err("Global Caché has no active session".to_owned()));
                     return;
                 };
                 if !matches!(session.last_status, GlobalCacheSessionStatus::Ready { .. }) {
-                    let _ =
-                        response.send(Err("Global Caché não está online e validado".to_owned()));
+                    let _ = response.send(Err(
+                        "Global Caché must be online with validated capabilities".to_owned(),
+                    ));
                     return;
                 }
                 let Ok(connector) = ConnectorAddress::new(output.module, output.port) else {
-                    let _ = response.send(Err("endereço de relé inválido".to_owned()));
+                    let _ = response.send(Err("invalid relay address".to_owned()));
                     return;
                 };
                 let permit_epoch = self.permit_epoch.load(Ordering::SeqCst);
@@ -449,7 +449,7 @@ impl RuntimeActor {
                         || mode_from_code(shared_mode.load(Ordering::SeqCst))
                             != GlobalMode::Commissioning
                     {
-                        Err("teste cancelado porque o modo do sistema mudou".to_owned())
+                        Err("test canceled because the operating mode changed".to_owned())
                     } else {
                         handle
                             .set_state(connector, target)
@@ -578,7 +578,7 @@ impl RuntimeActor {
                                 ActivityLevel::Warning,
                                 &output_id,
                                 &format!(
-                                    "Relé {module}:{port} não existe nas capacidades validadas do device"
+                                    "Relay {module}:{port} is missing from the validated device capabilities"
                                 ),
                             );
                         }
@@ -616,9 +616,9 @@ impl RuntimeActor {
                         ActivityLevel::Info,
                         &output_id,
                         if observed {
-                            "Estado confirmado: On"
+                            "Confirmed state: On"
                         } else {
-                            "Estado confirmado: Off"
+                            "Confirmed state: Off"
                         },
                     );
                     self.process_actions(actions, tx);
@@ -666,7 +666,7 @@ impl RuntimeActor {
                         Err(error) => self.activity(
                             ActivityLevel::Error,
                             &output_id,
-                            &format!("Latch de segurança não foi persistido: {error}"),
+                            &format!("Could not save the safety latch: {error}"),
                         ),
                     }
                 }
@@ -779,7 +779,7 @@ impl RuntimeActor {
                     .and_then(|mut endpoints| {
                         endpoints
                             .find(SocketAddr::is_ipv4)
-                            .ok_or_else(|| "endpoint não resolveu para IPv4".to_owned())
+                            .ok_or_else(|| "endpoint did not resolve to an IPv4 address".to_owned())
                     });
                 let _ = tx.send(RuntimeMessage::EndpointResolved {
                     permit_epoch,

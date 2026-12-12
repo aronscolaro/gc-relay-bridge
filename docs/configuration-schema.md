@@ -1,15 +1,13 @@
-# Schema de configuração
+# Configuration schema
 
-Versão inicial: `1`
-
-O código de autoridade está em `src-tauri/src/config/mod.rs`. A configuração operacional e o estado mínimo de segurança são persistidos separadamente.
+Schema version: `1`. See `src-tauri/src/config/mod.rs` for the field definitions. Operational configuration and safety state are stored separately.
 
 ## AppConfig
 
 ```text
 AppConfig
   schemaVersion = 1
-  locale = "pt-BR"
+  locale = "en-US"
   network
     selectedIpv4InterfaceId?
     artnetSourceAllowlist[]
@@ -38,12 +36,7 @@ enabled
 discoveryUuid?
 ```
 
-Invariantes:
-
-- `(host normalizado, port)` é único;
-- `discoveryUuid`, quando presente, é único;
-- endpoint vazio ou porta zero é inválido;
-- resolução de hostnames distintos para o mesmo IPv4/porta será validada também em runtime.
+Each normalized host and port pair must be unique. A discovery UUID must be unique when present. Enter a valid host and nonzero port. The runtime also checks whether separate hostnames resolve to the same endpoint.
 
 ## RelayOutputConfig
 
@@ -62,30 +55,17 @@ commissioned
 rules[]
 ```
 
-Existe no máximo uma saída por `(deviceId, module, port)`.
+A device, module, and port identify at most one configured output.
 
-## Regras
+## Rules
 
-O enum `RuleConfig` é serializado com tag `kind`:
+`RuleConfig` records its type in the `kind` field. Supported kinds are `art-net-level`, `midi-cc-level`, and `midi-note-level`.
 
-- `art-net-level`
-- `midi-cc-level`
-- `midi-note-level`
-
-Validações iniciais:
-
-- canal Art-Net `1..512`;
-- canal MIDI `1..16`;
-- CC `0..119`;
-- note `0..127`;
-- `offThreshold < onThreshold`;
-- Port-Address permanece valor bruto.
-
-Campos de debounce, source policy e startup policy entram na Fase 1, junto do motor puro, antes de qualquer configuração ser persistida em produção.
+- Art-Net channels are 1–512. Port-Address uses the raw protocol value.
+- MIDI channels are 1–16, CC numbers are 0–119, and notes are 0–127.
+- A rule's off threshold must be lower than its on threshold.
 
 ## SafetyState
-
-Arquivo separado:
 
 ```text
 SafetyState
@@ -93,12 +73,4 @@ SafetyState
   recoveryPendingOutputIds[]
 ```
 
-Esse estado:
-
-- não participa de export/import da configuração operacional;
-- não é limpo por desarmar, rearmar, crash, restart, update ou auto-arm;
-- exige acknowledgement explícito da saída ou remoção da saída em transação `DISARMED`;
-- será gravado atomicamente antes de qualquer failsafe `RequireManualRearm`;
-- deve falhar fechado se arquivo e backup estiverem corrompidos.
-
-Nesta fase a estrutura e a semântica de latch estão testadas; o repositório atômico em disco entra antes da atuação real.
+Configuration import and export leave safety state separate. Changing modes or restarting does not clear pending recovery. Acknowledge recovery explicitly or remove the output while Disarmed. The engine persists the latch before a failsafe write subject to manual rearm and fails closed when both the file and backup are corrupt.

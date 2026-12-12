@@ -163,7 +163,7 @@ interface OutputsPageProps {
 export function OutputsPage({ mode, devices }: OutputsPageProps) {
   const [configuration, setConfiguration] = useState<ConfigurationSnapshot | null>(null);
   const [editingOutputId, setEditingOutputId] = useState<string | null>(null);
-  const [name, setName] = useState("Relé 1");
+  const [name, setName] = useState("Relay 1");
   const [deviceId, setDeviceId] = useState("");
   const [module, setModule] = useState(1);
   const [port, setPort] = useState(1);
@@ -229,7 +229,7 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
     const firstRuntimeDevice = devices.find((device) => device.id === firstDevice?.id);
     const firstRelay = firstRuntimeDevice?.relays[0];
     setEditingOutputId(null);
-    setName("Relé 1");
+    setName("Relay 1");
     setDeviceId(firstDevice?.id ?? "");
     setModule(firstRelay?.module ?? 1);
     setPort(firstRelay?.port ?? 1);
@@ -317,18 +317,15 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
     <div className="page outputs-page">
       <header className="page-heading">
         <div>
-          <span className="eyebrow">Configuração transacional</span>
-          <h1>Saídas e regras</h1>
-          <p>
-            Cada relé físico possui uma única saída canônica e pode receber várias regras combinadas
-            por OR.
-          </p>
+          <span className="eyebrow">Configuration transaction</span>
+          <h1>Outputs and rules</h1>
+          <p>Each physical relay has one output and supports multiple rules joined by OR.</p>
         </div>
         <div className="heading-actions">
-          <span className="safe-mode-note">geração {configuration?.configGeneration ?? 0}</span>
+          <span className="safe-mode-note">generation {configuration?.configGeneration ?? 0}</span>
           <button className="button" type="button" onClick={resetEditor} disabled={!disarmed}>
             <Plus aria-hidden="true" />
-            Nova saída
+            New output
           </button>
         </div>
       </header>
@@ -336,13 +333,13 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
       {!disarmed ? (
         <div className="inline-alert">
           <ShieldAlert aria-hidden="true" />
-          <span>Desarme o sistema antes de alterar dispositivo, relé, threshold ou política.</span>
+          <span>Disarm the system before changing the device, relay, threshold, or policy.</span>
         </div>
       ) : null}
       {error ? <div className="inline-alert">{error}</div> : null}
       {saved ? (
         <div className="preview-ribbon">
-          Configuração validada, gravada atomicamente e aplicada sem atuação.
+          Configuration validated, saved atomically, and applied without switching a relay.
         </div>
       ) : null}
 
@@ -350,13 +347,13 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
         <form className="output-editor" onSubmit={saveOutput}>
           <div className="panel-heading">
             <div>
-              <span className="eyebrow">{editingOutputId ? "Editar saída" : "Nova saída"}</span>
-              <h2>Relé físico e segurança</h2>
+              <span className="eyebrow">{editingOutputId ? "Edit output" : "New output"}</span>
+              <h2>Physical relay and safety</h2>
             </div>
             {editingOutputId ? (
               <button className="button" type="button" onClick={resetEditor} disabled={!disarmed}>
                 <X aria-hidden="true" />
-                Cancelar edição
+                Cancel edit
               </button>
             ) : (
               <Zap aria-hidden="true" />
@@ -365,13 +362,13 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
 
           {configuration?.config.devices.length === 0 ? (
             <div className="read-only-test-note">
-              Cadastre e teste primeiro um Global Caché na área correspondente.
+              Add and test a controller in Global Caché first.
             </div>
           ) : null}
 
           <div className="output-form-grid">
             <label className="form-field output-field--wide">
-              <span>Nome amigável</span>
+              <span>Display name</span>
               <input
                 value={name}
                 onChange={(event) => setName(event.target.value)}
@@ -395,7 +392,7 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
                 disabled={!disarmed}
                 required
               >
-                <option value="">Selecione…</option>
+                <option value="">Select…</option>
                 {(configuration?.config.devices ?? []).map((device) => (
                   <option key={device.id} value={device.id}>
                     {device.name} · {device.host}:{device.port}
@@ -405,7 +402,7 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
             </label>
             {availableRelays.length ? (
               <label className="form-field output-field--wide">
-                <span>Relé validado</span>
+                <span>Validated relay</span>
                 <select
                   value={`${module}:${port}`}
                   onChange={(event) => {
@@ -417,7 +414,7 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
                 >
                   {!currentRelayAvailable ? (
                     <option value={`${module}:${port}`} disabled>
-                      Relé atual {module}:{port} é inválido — selecione outro
+                      Relay {module}:{port} is invalid. Select another relay.
                     </option>
                   ) : null}
                   {availableRelays.map((relay) => (
@@ -425,7 +422,7 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
                       key={`${relay.module}:${relay.port}`}
                       value={`${relay.module}:${relay.port}`}
                     >
-                      Módulo {relay.module} · Relé {relay.port} ·{" "}
+                      Module {relay.module} · Relay {relay.port} ·{" "}
                       {relay.state === null ? "?" : relay.state ? "On" : "Off"}
                     </option>
                   ))}
@@ -434,7 +431,7 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
             ) : (
               <>
                 <label className="form-field">
-                  <span>Módulo</span>
+                  <span>Module</span>
                   <input
                     type="number"
                     min="1"
@@ -444,7 +441,7 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
                   />
                 </label>
                 <label className="form-field">
-                  <span>Relé</span>
+                  <span>Relay</span>
                   <input
                     type="number"
                     min="1"
@@ -456,7 +453,7 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
               </>
             )}
             <label className="form-field">
-              <span>Perda de sinal</span>
+              <span>Signal loss</span>
               <select
                 value={signalLossPolicy}
                 onChange={(event) =>
@@ -464,13 +461,13 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
                 }
                 disabled={!disarmed}
               >
-                <option value="HOLD_LAST">Manter último</option>
-                <option value="OFF">Desligar</option>
-                <option value="ON">Ligar</option>
+                <option value="HOLD_LAST">Hold last state</option>
+                <option value="OFF">Turn off</option>
+                <option value="ON">Turn on</option>
               </select>
             </label>
             <label className="form-field">
-              <span>Recuperação</span>
+              <span>Recovery</span>
               <select
                 value={recoveryPolicy}
                 onChange={(event) =>
@@ -478,12 +475,12 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
                 }
                 disabled={!disarmed}
               >
-                <option value="RECONCILE_IMMEDIATELY">Reconciliar imediatamente</option>
-                <option value="REQUIRE_MANUAL_REARM">Exigir reconhecimento</option>
+                <option value="RECONCILE_IMMEDIATELY">Reconcile immediately</option>
+                <option value="REQUIRE_MANUAL_REARM">Require acknowledgement</option>
               </select>
             </label>
             <label className="form-field">
-              <span>Timeout de perda (ms)</span>
+              <span>Signal loss timeout (ms)</span>
               <input
                 type="number"
                 min="250"
@@ -494,7 +491,7 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
               />
             </label>
             <label className="form-field">
-              <span>Dwell mínimo (ms)</span>
+              <span>Minimum dwell (ms)</span>
               <input
                 type="number"
                 min="0"
@@ -508,7 +505,7 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
           <div className="rule-editor-heading">
             <div>
               <span className="eyebrow">Triggers</span>
-              <h3>Regras combinadas por OR</h3>
+              <h3>Rules combined using OR</h3>
             </div>
             <button
               className="button"
@@ -517,7 +514,7 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
               onClick={() => setRules((current) => [...current, createRuleDraft()])}
             >
               <Plus aria-hidden="true" />
-              Adicionar regra
+              Add rule
             </button>
           </div>
 
@@ -525,10 +522,10 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
             {rules.map((rule, index) => (
               <div className="rule-draft" key={rule.id}>
                 <div className="rule-draft-title">
-                  <strong>Regra {index + 1}</strong>
+                  <strong>Rule {index + 1}</strong>
                   <button
                     type="button"
-                    aria-label={`Remover regra ${index + 1}`}
+                    aria-label={`Remove rule ${index + 1}`}
                     disabled={!disarmed || rules.length === 1}
                     onClick={() =>
                       setRules((current) => current.filter((item) => item.id !== rule.id))
@@ -538,7 +535,7 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
                   </button>
                 </div>
                 <label className="form-field">
-                  <span>Tipo</span>
+                  <span>Type</span>
                   <select
                     value={rule.kind}
                     onChange={(event) => {
@@ -552,7 +549,7 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
                     }}
                     disabled={!disarmed}
                   >
-                    <option value="artnet">Art-Net nível</option>
+                    <option value="artnet">Art-Net level</option>
                     <option value="midiCc">MIDI CC</option>
                     <option value="midiNote">MIDI Note</option>
                   </select>
@@ -571,7 +568,7 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
                         }
                         disabled={!disarmed}
                       >
-                        <option value="">Selecione…</option>
+                        <option value="">Select…</option>
                         {interfaces.map((networkInterface) => (
                           <option key={networkInterface.id} value={networkInterface.id}>
                             {networkInterface.name} · {networkInterface.ipv4}
@@ -597,7 +594,7 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
                   </>
                 ) : (
                   <label className="form-field output-field--wide">
-                    <span>Fingerprint da porta MIDI</span>
+                    <span>MIDI port fingerprint</span>
                     <select
                       value={rule.portFingerprint}
                       onChange={(event) =>
@@ -607,7 +604,7 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
                       }
                       disabled={!disarmed}
                     >
-                      <option value="">Selecione…</option>
+                      <option value="">Select…</option>
                       {midiPorts.map((midiPort) => (
                         <option key={midiPort.id} value={midiPort.id}>
                           {midiPort.name}
@@ -619,7 +616,7 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
                 )}
 
                 <label className="form-field">
-                  <span>{rule.kind === "artnet" ? "Canal 1–512" : "Canal MIDI"}</span>
+                  <span>{rule.kind === "artnet" ? "Channel 1–512" : "Channel MIDI"}</span>
                   <input
                     type="number"
                     min="1"
@@ -685,7 +682,7 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
                   </>
                 ) : null}
                 <label className="form-field">
-                  <span>Inicialização</span>
+                  <span>Startup</span>
                   <select
                     value={rule.startupPolicy}
                     onChange={(event) =>
@@ -695,13 +692,13 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
                     }
                     disabled={!disarmed}
                   >
-                    <option value="WAIT_FOR_FIRST_EVENT">Aguardar primeiro evento</option>
-                    <option value="ASSUME_INACTIVE">Assumir inativo</option>
+                    <option value="WAIT_FOR_FIRST_EVENT">Wait for first event</option>
+                    <option value="ASSUME_INACTIVE">Assume inactive</option>
                   </select>
                 </label>
                 {rule.kind === "artnet" ? (
                   <label className="form-field">
-                    <span>Política de fonte</span>
+                    <span>Source policy</span>
                     <select
                       value={rule.sourcePolicy}
                       onChange={(event) =>
@@ -712,7 +709,7 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
                       disabled={!disarmed}
                     >
                       <option value="AUTO_LOCK">Auto Lock</option>
-                      <option value="HTP_MERGE">HTP · até 2 fontes</option>
+                      <option value="HTP_MERGE">HTP · up to 2 sources</option>
                     </select>
                   </label>
                 ) : null}
@@ -744,9 +741,7 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
               onChange={(event) => setCommissioned(event.target.checked)}
               disabled={!disarmed}
             />
-            <span>
-              Confirmo que revisei perda/recuperação e desejo marcar esta saída como comissionada.
-            </span>
+            <span>I reviewed signal loss and recovery and am ready to commission this output.</span>
           </label>
 
           <button
@@ -754,22 +749,22 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
             type="submit"
             disabled={!disarmed || !deviceId || (configuration?.config.devices.length ?? 0) === 0}
           >
-            {editingOutputId ? "Salvar alterações da saída" : "Validar e gravar saída"}
+            {editingOutputId ? "Save output changes" : "Validate and save output"}
           </button>
         </form>
 
         <section className="output-list-panel">
           <div className="panel-heading">
             <div>
-              <span className="eyebrow">Configuração aplicada</span>
-              <h2>Saídas existentes</h2>
+              <span className="eyebrow">Configuration applied</span>
+              <h2>Existing outputs</h2>
             </div>
           </div>
           {(configuration?.config.outputs ?? []).length === 0 ? (
             <div className="empty-inspection">
               <Zap aria-hidden="true" />
-              <strong>Nenhuma saída configurada</strong>
-              <span>Crie a primeira saída e adicione um ou mais triggers Art-Net ou MIDI.</span>
+              <strong>No outputs configured</strong>
+              <span>Create the first output and add one or more Art-Net or MIDI triggers.</span>
             </div>
           ) : (
             <div className="configured-output-list">
@@ -786,13 +781,13 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
                       <div>
                         <strong>{output.name}</strong>
                         <span>
-                          Módulo {output.module} · Relé {output.port}
+                          Module {output.module} · Relay {output.port}
                         </span>
                       </div>
                       <div className="configured-output-actions">
                         <button
                           type="button"
-                          aria-label={`Editar ${output.name}`}
+                          aria-label={`Edit ${output.name}`}
                           disabled={!disarmed}
                           onClick={() => editOutput(output)}
                         >
@@ -800,7 +795,7 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
                         </button>
                         <button
                           type="button"
-                          aria-label={`Remover ${output.name}`}
+                          aria-label={`Remove ${output.name}`}
                           disabled={!disarmed}
                           onClick={() => removeOutput(output.id)}
                         >
@@ -810,14 +805,14 @@ export function OutputsPage({ mode, devices }: OutputsPageProps) {
                     </header>
                     {!connectorValid ? (
                       <div className="output-connector-warning">
-                        Relé {output.module}:{output.port} não existe no device online. Edite esta
-                        saída.
+                        Relay {output.module}:{output.port} is missing from the connected device.
+                        Edit this output.
                       </div>
                     ) : null}
                     <div className="output-policy-strip">
                       <span>{output.signalLossPolicy}</span>
                       <span>{output.recoveryPolicy}</span>
-                      <span>{output.commissioned ? "Comissionada" : "Draft"}</span>
+                      <span>{output.commissioned ? "Commissioned" : "Draft"}</span>
                     </div>
                     <ul>
                       {output.rules.map((rule) => (

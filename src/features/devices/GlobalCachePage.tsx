@@ -24,7 +24,7 @@ interface GlobalCachePageProps {
 export function GlobalCachePage({ mode, devices }: GlobalCachePageProps) {
   const [configuration, setConfiguration] = useState<ConfigurationSnapshot | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [name, setName] = useState("Global Caché principal");
+  const [name, setName] = useState("Primary Global Caché");
   const [host, setHost] = useState("");
   const [port, setPort] = useState(4998);
   const [enabled, setEnabled] = useState(true);
@@ -47,7 +47,7 @@ export function GlobalCachePage({ mode, devices }: GlobalCachePageProps) {
 
   function resetForm() {
     setEditingId(null);
-    setName("Global Caché principal");
+    setName("Primary Global Caché");
     setHost("");
     setPort(4998);
     setEnabled(true);
@@ -124,16 +124,16 @@ export function GlobalCachePage({ mode, devices }: GlobalCachePageProps) {
       <div className="page-heading">
         <div>
           <h1>Global Caché</h1>
-          <p>Cadastre, acompanhe o estado online e edite IP2CC ou GC-100.</p>
+          <p>Add and edit IP2CC or GC-100 controllers and check their connection status.</p>
         </div>
         <div className="heading-actions">
           <button className="button" type="button" onClick={resetForm} disabled={!disarmed}>
             <Plus aria-hidden="true" />
-            Novo device
+            New device
           </button>
-          <button className="button" type="button" disabled title="Descoberta AMXB em evolução">
+          <button className="button" type="button" disabled title="AMXB discovery in development">
             <Search aria-hidden="true" />
-            Buscar na rede
+            Discover on network
           </button>
         </div>
       </div>
@@ -141,7 +141,7 @@ export function GlobalCachePage({ mode, devices }: GlobalCachePageProps) {
       {!disarmed ? (
         <div className="inline-alert">
           <ShieldAlert aria-hidden="true" />
-          <span>Desarme o sistema antes de cadastrar ou editar um device.</span>
+          <span>Disarm the system before adding or editing a device.</span>
         </div>
       ) : null}
 
@@ -149,7 +149,7 @@ export function GlobalCachePage({ mode, devices }: GlobalCachePageProps) {
         <div className="panel-heading">
           <div>
             <span className="eyebrow">Devices configurados</span>
-            <h2>Estado em tempo real</h2>
+            <h2>Live status</h2>
           </div>
         </div>
         {devices.length ? (
@@ -170,7 +170,7 @@ export function GlobalCachePage({ mode, devices }: GlobalCachePageProps) {
                     disabled={!disarmed}
                   >
                     <Pencil aria-hidden="true" />
-                    Editar
+                    Edit
                   </button>
                 </header>
                 <div className="device-live-status">
@@ -193,8 +193,8 @@ export function GlobalCachePage({ mode, devices }: GlobalCachePageProps) {
         ) : (
           <div className="empty-inspection">
             <Network aria-hidden="true" />
-            <strong>Nenhum device cadastrado</strong>
-            <span>Teste o endpoint e adicione a primeira Global Caché.</span>
+            <strong>No devices configured</strong>
+            <span>Test the endpoint and add the first Global Caché controller.</span>
           </div>
         )}
       </section>
@@ -203,17 +203,15 @@ export function GlobalCachePage({ mode, devices }: GlobalCachePageProps) {
         <section className="device-editor" aria-labelledby="device-editor-title">
           <div className="panel-heading">
             <div>
-              <span className="eyebrow">
-                {editingId ? "Editar equipamento" : "Novo equipamento"}
-              </span>
-              <h2 id="device-editor-title">Conexão TCP</h2>
+              <span className="eyebrow">{editingId ? "Edit device" : "New device"}</span>
+              <h2 id="device-editor-title">TCP connection</h2>
             </div>
             <Cable aria-hidden="true" />
           </div>
 
           <form onSubmit={testConnection}>
             <label className="form-field">
-              <span>Nome</span>
+              <span>Name</span>
               <input
                 value={name}
                 onChange={(event) => {
@@ -226,7 +224,7 @@ export function GlobalCachePage({ mode, devices }: GlobalCachePageProps) {
             </label>
             <div className="form-grid">
               <label className="form-field">
-                <span>IPv4 ou hostname</span>
+                <span>IPv4 address or hostname</span>
                 <input
                   value={host}
                   onChange={(event) => {
@@ -241,7 +239,7 @@ export function GlobalCachePage({ mode, devices }: GlobalCachePageProps) {
                 />
               </label>
               <label className="form-field form-field--port">
-                <span>Porta</span>
+                <span>Port</span>
                 <input
                   type="number"
                   min={1}
@@ -264,14 +262,14 @@ export function GlobalCachePage({ mode, devices }: GlobalCachePageProps) {
                 onChange={(event) => setEnabled(event.target.checked)}
                 disabled={!disarmed}
               />
-              <span>Device habilitado para conexão e automação.</span>
+              <span>Enable the device for connection and automation.</span>
             </label>
 
             <div className="read-only-test-note">
               <Info aria-hidden="true" />
               <span>
-                O teste executa <code>getversion</code>, <code>getdevices</code> e{" "}
-                <code>getstate</code>. Nenhum relé é acionado.
+                The test runs <code>getversion</code>, <code>getdevices</code>, and{" "}
+                <code>getstate</code>. The test leaves relay states unchanged.
               </span>
             </div>
 
@@ -281,7 +279,7 @@ export function GlobalCachePage({ mode, devices }: GlobalCachePageProps) {
               disabled={!disarmed || !host.trim() || testState.status === "testing"}
             >
               <Network aria-hidden="true" />
-              {testState.status === "testing" ? "Testando…" : "Testar conexão e capacidades"}
+              {testState.status === "testing" ? "Testing…" : "Test connection and capabilities"}
             </button>
           </form>
 
@@ -297,31 +295,31 @@ export function GlobalCachePage({ mode, devices }: GlobalCachePageProps) {
           <div className="panel-heading">
             <div>
               <span className="eyebrow">Resultado seguro</span>
-              <h2 id="device-inspection-title">Identidade e portas</h2>
+              <h2 id="device-inspection-title">Device identity and ports</h2>
             </div>
           </div>
 
           {result ? (
             <>
               {result.preview ? (
-                <div className="preview-ribbon">Prévia do navegador · dados simulados</div>
+                <div className="preview-ribbon">Browser preview · simulated data</div>
               ) : null}
               <dl className="inspection-summary">
                 <div>
-                  <dt>Nome</dt>
+                  <dt>Name</dt>
                   <dd>{name}</dd>
                 </div>
                 <div>
-                  <dt>Endereço resolvido</dt>
+                  <dt>Resolved address</dt>
                   <dd>{result.resolvedAddress}</dd>
                 </div>
                 <div>
-                  <dt>Versão</dt>
+                  <dt>Version</dt>
                   <dd>{result.version}</dd>
                 </div>
                 <div>
-                  <dt>Capacidade CC</dt>
-                  <dd>{result.relays.length} relés</dd>
+                  <dt>Relay capability</dt>
+                  <dd>{result.relays.length} relays</dd>
                 </div>
               </dl>
 
@@ -329,14 +327,14 @@ export function GlobalCachePage({ mode, devices }: GlobalCachePageProps) {
                 {result.relays.map((relay) => (
                   <div key={`${relay.module}:${relay.port}`}>
                     <span>
-                      Módulo {relay.module} · Relé {relay.port}
+                      Module {relay.module} · Relay {relay.port}
                     </span>
                     <strong>{relay.state ? "On" : "Off"}</strong>
                   </div>
                 ))}
               </div>
               <p className="inspection-footnote">
-                Salvar preserva o ID do device e atualiza as saídas relacionadas.
+                Saving keeps the device ID and updates its relay outputs.
               </p>
               <button
                 className="button button--primary button--full"
@@ -346,19 +344,19 @@ export function GlobalCachePage({ mode, devices }: GlobalCachePageProps) {
               >
                 <Check aria-hidden="true" />
                 {saveState === "saving"
-                  ? "Salvando…"
+                  ? "Saving…"
                   : saveState === "saved"
-                    ? "Configuração salva"
+                    ? "Configuration saved"
                     : editingId
-                      ? "Salvar alterações"
-                      : "Adicionar à configuração"}
+                      ? "Save changes"
+                      : "Add to configuration"}
               </button>
             </>
           ) : (
             <div className="empty-inspection">
               <Network aria-hidden="true" />
-              <strong>Aguardando teste</strong>
-              <span>Teste o endpoint antes de salvar a configuração.</span>
+              <strong>Waiting for a connection test</strong>
+              <span>Test the endpoint before saving.</span>
             </div>
           )}
         </section>
@@ -367,10 +365,10 @@ export function GlobalCachePage({ mode, devices }: GlobalCachePageProps) {
       <aside className="electrical-warning">
         <ShieldAlert aria-hidden="true" />
         <div>
-          <strong>Contato seco de baixa tensão</strong>
+          <strong>Low-voltage dry contact</strong>
           <span>
-            Não chavear rede elétrica diretamente. Para cargas maiores ou tensão de rede, utilize
-            relé ou contator externo dimensionado por profissional qualificado.
+            Keep mains voltage away from these contacts. For larger loads or mains voltage, use an
+            external relay or contactor specified by a qualified professional.
           </span>
         </div>
       </aside>

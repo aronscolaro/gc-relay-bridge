@@ -1,6 +1,7 @@
 {
   "name": "gc-relay-bridge",
   "private": true,
+  "license": "GPL-3.0-only",
   "version": "0.1.1",
   "type": "module",
   "packageManager": "pnpm@11.6.0",

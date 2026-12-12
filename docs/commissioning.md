@@ -1,50 +1,40 @@
-# Guia de comissionamento
+# Commissioning guide
 
-## Preparação
+## Preparation
 
-- Use PC/Mac e Global Caché na mesma LAN.
-- No Windows, marque a rede como privada e permita o aplicativo no firewall somente para redes privadas.
-- Feche iHelp/iTest no primeiro ensaio do GC-100.
-- Use multímetro ou carga de baixa tensão. Não conecte rede elétrica.
+- Connect the computer and Global Caché controller to the same trusted LAN.
+- On Windows, allow the application through the firewall for private networks only.
+- Close iHelp or iTest before the initial GC-100 test.
+- Use a meter or a safe low-voltage load. Keep mains voltage away from the dry contacts.
 
 ## Global Caché
 
-1. Mantenha o sistema Desarmado.
-2. Teste endpoint e registre versão, `getdevices` e módulos RELAY.
-3. Compare módulo/porta configurados com as capacidades reais. No IP2CC
-   validado os relés são `1:1`–`1:3`; no GC-100 o endereço pode ser diferente.
-4. Entre em Comissionamento.
-5. No Dashboard, use **Testar On** e **Testar Off** em um relé por vez, após a
-   advertência elétrica e a confirmação.
-6. Valide On/Off eletricamente, reconexão e comportamento após reboot.
+1. Keep the application Disarmed and test the endpoint.
+2. Record the firmware, `getdevices` response, and reported RELAY modules.
+3. Confirm the module and port against the device. IP2CC commonly uses `1:1` through `1:3`.
+4. Enter Commissioning and use **Test On** and **Test Off** one relay at a time.
+5. Verify actual state, reconnection, and the behavior after a reboot.
 
-Para repetir somente a inspeção segura pelo cliente do projeto:
+Run a read-only inspection with the controller's IPv4 address in place of the example:
 
 ```sh
 cd src-tauri
-cargo run --example inspect_global_cache -- <IP> 4998
+cargo run --example inspect_global_cache -- 192.0.2.10 4998
 ```
-
-Esse diagnóstico envia apenas `getversion`, `getdevices` e `getstate`; ele não
-envia `setstate`.
 
 ## Art-Net
 
-1. Selecione a NIC correta.
-2. Prefira unicast para o computador.
-3. Confirme Port-Address e canais 1 e 512 no monitor.
-4. Cruze 127/128 e verifique desejado sem armar.
-5. Pare a transmissão e confirme stale/política.
-6. Arme somente após todas as saídas estarem corretas.
+1. Select the input interface and use unicast where possible.
+2. Verify Port-Address and channels 1 and 512 in the monitor.
+3. Cross the 127/128 threshold with the engine Disarmed and check the desired state.
+4. Stop the stream and verify stale input handling and the configured loss policy.
+5. Arm only after verifying all configured outputs.
 
 ## MIDI
 
-1. Conecte a porta.
-2. Inicie Learn e mova/pressione exatamente um controle.
-3. Confirme o candidato; o evento de captura não deve atuar.
-4. Teste CC 0/127, Note On, Note Off e velocity zero.
-5. Remova/reconecte USB e confirme identificação da porta.
+1. Connect the port, start Learn, and move one control.
+2. Confirm the candidate and verify that the capture event leaves the output idle.
+3. Test CC 0/127, Note On, Note Off, and velocity zero.
+4. Reconnect the USB device and verify its identification.
 
-## Evidência
-
-Registre firmware, latências e resultados dos ensaios no seu relatório de comissionamento.
+Record firmware, timing, and test results.

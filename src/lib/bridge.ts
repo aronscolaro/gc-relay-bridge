@@ -16,11 +16,11 @@ const browserPreviewSnapshot: SystemSnapshot = {
   mode: "DISARMED",
   modeEpoch: 0,
   configGeneration: 0,
-  runtimeLabel: "Motor simulado — nenhum comando físico será enviado",
+  runtimeLabel: "Simulated engine · physical outputs remain idle",
   networkInterfaceLabel: "Ethernet — 192.0.2.50",
   connectivity: {
     artnet: "connected",
-    artnetLabel: "Recebendo · Port-Address 1",
+    artnetLabel: "Receiving · Port-Address 1",
     artnetRateHz: 44,
     midi: "connected",
     midiLabel: "IAC Driver Bus 1",
@@ -35,7 +35,7 @@ const browserPreviewSnapshot: SystemSnapshot = {
       port: 4998,
       enabled: true,
       connection: "connected",
-      statusLabel: "Online · firmware 710-1001-05 · 3 relés",
+      statusLabel: "Online · firmware 710-1001-05 · 3 relays",
       version: "710-1001-05",
       relays: [
         { module: 1, port: 1, state: false },
@@ -47,34 +47,34 @@ const browserPreviewSnapshot: SystemSnapshot = {
   outputs: [
     {
       id: "relay-1",
-      name: "Relé 1 — Luz técnica",
-      sourceLabel: "Art-Net · Universo 1 · Canal 127",
+      name: "Relay 1 — Work lights",
+      sourceLabel: "Art-Net · Universe 1 · Channel 127",
       desired: true,
       confirmed: true,
       ruleState: "ASSERTED",
-      ruleStateLabel: "Ativa",
-      lastTransitionLabel: "Hoje 14:32:15",
+      ruleStateLabel: "Active",
+      lastTransitionLabel: "Today 14:32:15",
       recoveryPending: false,
     },
     {
       id: "relay-2",
-      name: "Relé 2 — Cortina",
+      name: "Relay 2 — Curtain",
       sourceLabel: "MIDI · Note 60 (C4)",
       desired: false,
       confirmed: false,
       ruleState: "UNKNOWN",
-      ruleStateLabel: "Recuperação pendente",
-      lastTransitionLabel: "Hoje 14:30:02",
+      ruleStateLabel: "Pending recovery",
+      lastTransitionLabel: "Today 14:30:02",
       recoveryPending: true,
     },
     {
       id: "relay-3",
-      name: "Relé 3 — Mute do sistema",
+      name: "Relay 3 — System mute",
       sourceLabel: "MIDI · CC 21",
       desired: null,
       confirmed: null,
       ruleState: "UNKNOWN",
-      ruleStateLabel: "Aguardando primeiro evento",
+      ruleStateLabel: "Waiting for first event",
       lastTransitionLabel: "Nunca",
       recoveryPending: false,
     },
@@ -84,36 +84,36 @@ const browserPreviewSnapshot: SystemSnapshot = {
       id: "activity-1",
       time: "14:32:15.123",
       level: "INFO",
-      source: "Relé 1",
-      message: "Estado confirmado: On (comando via Art-Net Universo 1 / Canal 127)",
+      source: "Relay 1",
+      message: "Confirmed On from Art-Net universe 1, channel 127",
     },
     {
       id: "activity-2",
       time: "14:30:02.541",
       level: "WARNING",
-      source: "Relé 2",
-      message: "Recuperação manual pendente; automação permanece suspensa para esta saída",
+      source: "Relay 2",
+      message: "This output remains suspended until recovery is acknowledged",
     },
     {
       id: "activity-3",
       time: "14:29:57.510",
       level: "INFO",
       source: "MIDI",
-      message: "Nota recebida: Note On 60 (C4), velocity 127",
+      message: "Received Note On 60 (C4) with velocity 127",
     },
     {
       id: "activity-4",
       time: "14:29:20.112",
       level: "INFO",
       source: "Art-Net",
-      message: "Recebendo Port-Address 1 a 44 Hz",
+      message: "Receiving Port-Address 1 at 44 Hz",
     },
   ],
 };
 
 const browserDefaultConfig: AppConfig = {
   schemaVersion: 1,
-  locale: "pt-BR",
+  locale: "en-US",
   network: {
     selectedIpv4InterfaceId: null,
     artnetSourceAllowlist: [],
@@ -140,7 +140,7 @@ let browserConfigSnapshot: ConfigurationSnapshot = {
   mode: "DISARMED",
   modeEpoch: 0,
   configGeneration: 0,
-  dataDirectory: "Prévia do navegador",
+  dataDirectory: "Browser preview",
   configRecoverySource: "default",
   safetyRecoverySource: "default",
   recoveryPendingOutputIds: [],
@@ -333,8 +333,8 @@ export async function exportConfiguration(): Promise<string> {
 export async function createSupportPackage(includeConfig: boolean): Promise<string> {
   if (!window.__TAURI_INTERNALS__) {
     return includeConfig
-      ? "Prévia: pacote incluiria diagnóstico e configuração."
-      : "Prévia: pacote incluiria somente diagnóstico.";
+      ? "Preview: the package would include diagnostics and configuration."
+      : "Preview: the package would include diagnostics only.";
   }
   return invoke<string>("create_support_package", { includeConfig });
 }
@@ -473,7 +473,7 @@ export async function confirmMidiLearn(): Promise<MidiLearnCandidate> {
   if (!window.__TAURI_INTERNALS__) {
     const candidate = browserMidiSnapshot().learn.candidate;
     if (!candidate) {
-      throw new Error("Nenhum candidato MIDI aguarda confirmação.");
+      throw new Error("No MIDI candidate is awaiting confirmation.");
     }
     browserMidiLearnStartedAt = null;
     browserMidiCandidateVisible = false;

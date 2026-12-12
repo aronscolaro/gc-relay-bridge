@@ -1,29 +1,22 @@
-# Release e distribuição
+# Packaging and distribution
 
-## Windows x64 — entrega principal
+## Windows x64
 
-O instalador NSIS é per-user e inclui WebView2 offline. Deve ser gerado em runner Windows nativo:
+Build on native Windows. The per-user NSIS installer includes offline WebView2.
 
 ```powershell
 pnpm install --frozen-lockfile
 pnpm check
-cargo test --manifest-path src-tauri/Cargo.toml
+cargo test --locked --manifest-path src-tauri/Cargo.toml
 pnpm tauri build --bundles nsis
 ```
 
-Antes de chamar o artefato de produção:
-
-- aprovar instalação/desinstalação em Windows limpo e offline;
-- validar firewall em rede privada;
-- executar soak;
-- assinar com Authenticode e timestamp;
-- publicar SHA-256;
-- concluir hardware e OEM Code Art-Net.
+Before distributing a production installer, verify offline install and uninstall on clean Windows, check the private-network firewall policy, and complete hardware validation and a sustained run. Sign and timestamp with Authenticode and publish a SHA-256 checksum.
 
 ## macOS
 
-O `.app` debug arm64 é apenas evidência de desenvolvimento. Suporte público exige arquiteturas declaradas, Developer ID, Hardened Runtime, notarização, staple e Gatekeeper.
+Run `pnpm tauri build --bundles app` for an unsigned development bundle. Public distribution requires architecture testing, Developer ID signing, Hardened Runtime, notarization, and a Gatekeeper check.
 
-## Segurança da saída
+## Active outputs
 
-Sair não envia Off. Se Armado, o menu Sair recusa o encerramento e traz a janela para frente. Fechar pode ocultar para bandeja conforme preferência; o motor continua no processo.
+Quit leaves relay states as they are. While Armed, Quit brings the window to the foreground and requires disarming before exiting. Closing the window can keep the engine running in the tray.

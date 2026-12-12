@@ -21,12 +21,12 @@ export interface NavigationItem {
 
 export const navigationItems: NavigationItem[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { id: "outputs", label: "Saídas e regras", icon: ListTree },
+  { id: "outputs", label: "Outputs and rules", icon: ListTree },
   { id: "devices", label: "Global Caché", icon: Cable },
   { id: "artnet", label: "Art-Net", icon: RadioTower },
   { id: "midi", label: "MIDI", icon: Music2 },
-  { id: "diagnostics", label: "Diagnóstico", icon: Activity },
-  { id: "settings", label: "Configurações", icon: Settings },
+  { id: "diagnostics", label: "Diagnostics", icon: Activity },
+  { id: "settings", label: "Settings", icon: Settings },
 ];
 
 export const pageIcons: Partial<Record<PageId, LucideIcon>> = {

@@ -74,7 +74,7 @@ pub async fn get_bootstrap_snapshot(
             artnet.port_address
         )
     } else {
-        "Interface Art-Net não iniciada".to_owned()
+        "Art-Net interface is inactive".to_owned()
     };
     if let Some(interface) = artnet.interface_ipv4 {
         snapshot.network_interface_label = interface;
@@ -91,7 +91,7 @@ pub async fn get_bootstrap_snapshot(
         .selected_port
         .map(|port| port.name)
         .or(midi.last_error)
-        .unwrap_or_else(|| "Nenhuma entrada aberta".to_owned());
+        .unwrap_or_else(|| "No input connected".to_owned());
     Ok(snapshot)
 }
 
@@ -186,7 +186,7 @@ fn apply_autostart_preference(app: &tauri::AppHandle, enabled: bool) -> Result<(
     } else {
         app.autolaunch().disable()
     }
-    .map_err(|error| format!("não foi possível atualizar a inicialização automática: {error}"))
+    .map_err(|error| format!("could not update automatic startup: {error}"))
 }
 
 pub async fn apply_artnet_configuration(service: &ArtNetService, config: &AppConfig) {
@@ -235,7 +235,7 @@ pub async fn start_artnet_monitor(
         .into_iter()
         .find(|interface| interface.ipv4 == interface_ipv4)
         .map(|interface| interface.id)
-        .ok_or_else(|| "a interface selecionada não está mais disponível".to_owned())?;
+        .ok_or_else(|| "the selected interface is no longer available".to_owned())?;
     state
         .start_on_interface(&interface_id, &interface_ipv4, port_address)
         .await?;
@@ -342,14 +342,14 @@ pub async fn test_global_cache_endpoint(
 ) -> Result<GlobalCacheTestResult, String> {
     let host = validate_host(&host)?;
     if port == 0 {
-        return Err("A porta TCP deve estar entre 1 e 65535.".to_owned());
+        return Err("The TCP port must be between 1 and 65535.".to_owned());
     }
 
     let endpoint = lookup_host((host.as_str(), port))
         .await
-        .map_err(|_| "Não foi possível resolver o endereço informado.".to_owned())?
+        .map_err(|_| "Could not resolve the supplied address.".to_owned())?
         .find(|endpoint| endpoint.is_ipv4())
-        .ok_or_else(|| "O endereço não resolveu para uma interface IPv4.".to_owned())?;
+        .ok_or_else(|| "The address did not resolve to an IPv4 endpoint.".to_owned())?;
 
     let mut client = GlobalCacheClient::connect(endpoint, GlobalCacheTimeouts::default())
         .await
@@ -393,9 +393,7 @@ fn validate_host(raw: &str) -> Result<String, String> {
             .bytes()
             .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'-' | b'_'))
     {
-        return Err(
-            "Informe apenas um IPv4 ou hostname válido, sem protocolo ou caminho.".to_owned(),
-        );
+        return Err("Enter an IPv4 address or hostname without a scheme or path.".to_owned());
     }
     Ok(host)
 }

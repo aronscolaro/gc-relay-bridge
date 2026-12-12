@@ -15,9 +15,9 @@ interface AppShellProps {
 }
 
 const modeLabels: Record<GlobalMode, string> = {
-  DISARMED: "DESARMADO",
-  COMMISSIONING: "COMISSIONAMENTO",
-  ARMED: "ARMADO",
+  DISARMED: "DISARMED",
+  COMMISSIONING: "COMMISSIONING",
+  ARMED: "ARMED",
 };
 
 export function AppShell({
@@ -32,7 +32,7 @@ export function AppShell({
 }: AppShellProps) {
   return (
     <div className="app-shell">
-      <aside className="sidebar" aria-label="Navegação principal">
+      <aside className="sidebar" aria-label="Main navigation">
         <div className="brand">
           <div className="brand-logo">
             <img src="/brand/novaxd-logo-white.png" alt="NOVA XD" />
@@ -62,7 +62,7 @@ export function AppShell({
           <span className="status-dot status-dot--success" aria-hidden="true" />
           <div>
             <strong>{runtimeLabel}</strong>
-            <span>Modo seguro local</span>
+            <span>Local safety mode</span>
           </div>
         </div>
       </aside>
@@ -76,7 +76,7 @@ export function AppShell({
                 <ShieldCheck aria-hidden="true" />
                 {modeLabels[mode]}
               </div>
-              <div className="mode-actions" aria-label="Alterar modo do sistema">
+              <div className="mode-actions" aria-label="Change operating mode">
                 {(["DISARMED", "COMMISSIONING", "ARMED"] as GlobalMode[]).map((candidate) => (
                   <button
                     type="button"
@@ -92,7 +92,7 @@ export function AppShell({
           </div>
 
           <div className="network-summary">
-            <span className="topbar-label">Interface de rede</span>
+            <span className="topbar-label">Network interface</span>
             <strong>{networkLabel}</strong>
           </div>
         </header>

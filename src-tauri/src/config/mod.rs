@@ -24,7 +24,7 @@ impl Default for AppConfig {
     fn default() -> Self {
         Self {
             schema_version: CONFIG_SCHEMA_VERSION,
-            locale: "pt-BR".to_owned(),
+            locale: "en-US".to_owned(),
             network: NetworkConfig::default(),
             artnet: ArtNetConfig::default(),
             midi: MidiConfig::default(),
