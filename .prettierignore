@@ -1,0 +1,10 @@
+dist
+node_modules
+output
+sources
+src-tauri/target
+src-tauri/gen
+tmp
+docs/design
+pnpm-lock.yaml
+Cargo.lock
